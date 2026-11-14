@@ -36,6 +36,12 @@ return function(wgt)
     return T.text
   end
   local function satColor() return t.fix and T.ok or T.warn end
+  local function txColor()      -- radio battery: green / yellow / red
+    if t.txPct < 0 then return T.muted end
+    if t.txSev >= 3 then return T.crit elseif t.txSev == 2 then return T.warn end
+    return T.ok
+  end
+  local function txTextColor() return t.txSev >= 3 and T.crit or T.text end
   local function live() return t.linked and T.text or T.muted end  -- last-known values dim
   local function battFrac()
     local f
@@ -194,15 +200,32 @@ return function(wgt)
 
     add({ type = "rectangle", x = 0, y = 0, w = W, h = H, filled = true, color = T.bg })
 
-    -- Top bar: mode pill | state | timer | link
-    local pillW = floor(W * 0.25)
+    -- Top bar: mode pill | state | timer | link | radio battery
+    local pillW = floor(W * 0.23)
     add({ type = "rectangle", x = pad, y = pad, w = pillW, h = tb - pad, filled = true, rounded = px(13),
           color = function() return sevColor(t.sev) end, children = {
             label(0, px(4), pillW, str("mode"), BOLD, T.onPill, CENTER) } })
-    add(label(pillW + pad * 3, px(10), floor(W * 0.15), str("state"), SMLSIZE, stateColor))
-    add(label(floor(W * 0.42), px(1), floor(W * 0.16), str("timer"), MIDSIZE, T.text, CENTER))
-    add(label(floor(W * 0.58), px(10), floor(W * 0.27), str("radio"), SMLSIZE, T.muted, RIGHT))
-    add(label(W - pad - floor(W * 0.14), px(6), floor(W * 0.14), str("lq"), BOLD, lqColor, RIGHT))
+    add(label(pillW + pad * 3, px(10), floor(W * 0.13), str("state"), SMLSIZE, stateColor))
+    add(label(floor(W * 0.36), px(1), floor(W * 0.16), str("timer"), MIDSIZE, T.text, CENTER))
+    -- right side, anchored to the right edge: dBm/mW | LQ | radio battery % + level icon
+    local biW, biH = px(22), px(12)
+    local bix, biy = W - pad - px(2) - biW, px(11)
+    local pctW = px(34)
+    local pctX = bix - px(3) - pctW
+    local lqW = px(62)
+    local lqX = pctX - px(4) - lqW
+    add(label(lqX - px(102), px(10), px(96), str("radio"), SMLSIZE, T.muted, RIGHT))
+    add(label(lqX, px(6), lqW, str("lq"), BOLD, lqColor, RIGHT))
+    add(label(pctX, px(10), pctW, str("txPct"), SMLSIZE, txTextColor, RIGHT))
+    -- fill drawn as a sibling (not a child: LVGL offsets children by the border) right against
+    -- the inside of the 1 px outline, so 100 % fills the whole body with no empty margin
+    local fillW, fillH = biW - 2, biH - 2
+    add({ type = "rectangle", x = bix + 1, y = biy + 1, w = fillW, h = fillH, filled = true, color = txColor,
+          size = function() return max(1, floor(fillW * max(0, t.txPct) / 100 + 0.5)), fillH end })
+    add({ type = "rectangle", x = bix, y = biy, w = biW, h = biH, filled = false, thickness = 1,
+          rounded = px(2), color = T.text })
+    add({ type = "rectangle", x = bix + biW, y = biy + floor((biH - px(6)) / 2), w = px(2), h = px(6),
+          filled = true, color = T.text })
 
     -- Model name from the radio's model settings (widgets are rebuilt when the model changes)
     local info = model and model.getInfo and model.getInfo()

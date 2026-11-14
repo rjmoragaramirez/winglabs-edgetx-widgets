@@ -47,13 +47,19 @@ return function()
     pitch = 0, roll = 0,
     armTime = 0, flown = 0,
     tmrSev = 0,  -- TIMER1 color: 0 normal, 2 last minute of a countdown, 3 countdown expired
+    txV = 0, txPct = -1, txSev = 0,  -- radio battery: smoothed V, % of Radio Setup range, 0 ok/2 warn/3 crit
     -- unit settings (set from options)
     imperial = true, cellsOpt = 0,
     s = { mode = "NO LINK", lq = "LQ --", radio = "", sats = "SAT --",
           cellV = "-.--V", volt = "--.-V", cells = "", curr = "--.-A", capa = "---- mAh", pct = "",
           alt = "---", altU = "ft", vspd = "", spd = "---", spdU = "mph", dist = "---", distU = "ft",
-          hdg = "---", timer = "00:00", tmr = "--:--", state = "NO LINK", roll = "--.-", pitch = "--.-" },
+          hdg = "---", timer = "00:00", tmr = "--:--", txPct = "--%", state = "NO LINK", roll = "--.-", pitch = "--.-" },
   }
+
+  -- Radio battery range from Radio Setup (the same range the radio's own battery gauge uses)
+  local gs = getGeneralSettings and getGeneralSettings() or {}
+  local txMin, txMax, txWarn = gs.battMin or 6.6, gs.battMax or 8.4, gs.battWarn or 0
+  if txMax <= txMin then txMin, txMax = 6.6, 8.4 end
 
   local function discover()
     missing = false
@@ -147,6 +153,18 @@ return function()
           t.tmrSev = 0
         end
       end
+    end
+
+    -- Radio (TX) battery, independent of the link. ~1 s smoothed voltage so the % and the icon
+    -- do not flicker between 0.1 V steps. Red at <= 20 % or below the radio's battery alarm.
+    local txv = getValue("tx-voltage")
+    if type(txv) == "number" and txv > 0 then
+      t.txV = t.txV > 0 and t.txV + (txv - t.txV) * 0.1 or txv
+      local p = floor((t.txV - txMin) / (txMax - txMin) * 100 + 0.5)
+      p = p < 0 and 0 or (p > 100 and 100 or p)
+      t.txPct = p
+      t.txSev = (p <= 20 or (txWarn > 0 and t.txV <= txWarn)) and 3 or (p <= 40 and 2 or 0)
+      put("txPct", p, "%d%%")
     end
 
     if not t.linked then

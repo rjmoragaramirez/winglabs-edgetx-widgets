@@ -24,7 +24,10 @@ function getFieldInfo(name)
   if not s then return nil end
   return { id = s.id, name = name, unit = s.unit }
 end
+-- Radio battery: M.txv volts (default 7.9 V on a 6.6-8.4 V range)
+function getGeneralSettings() return { battMin = 6.6, battMax = 8.4, battWarn = 6.6 } end
 function getValue(id)
+  if id == "tx-voltage" then return M.txv or 7.9 end
   if not M.linked then
     local v = M.vals[id]
     if type(v) == "table" then return 0 end
