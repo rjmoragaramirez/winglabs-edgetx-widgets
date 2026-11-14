@@ -40,6 +40,10 @@ All three flight widgets share the same frame around the center area:
   - **State**: ARMED, DISARMED or NO LINK.
   - **Flight timer**: runs while armed and keeps running if the link drops.
   - **RSSI and TX power**, plus **link quality** (LQ), colored green, amber or red.
+  - **Radio battery**: the transmitter's own battery as a percentage and a battery icon that fills
+    with the real level, green above 40 %, amber from 21 to 40 % and red at 20 % or below the
+    radio's battery alarm. The percentage uses the battery range set in *Radio Setup*, the same
+    range the radio's own gauge uses.
 - **Battery card**: cell voltage in large digits, pack voltage, cell count (auto-detected or
   fixed), percentage with a bar, current and consumed mAh.
 - **Altitude card**: altitude and vertical speed.
@@ -226,7 +230,7 @@ to restart anything.
 3. In the layout options, **turn off Top bar, Sliders, Trims and Flight mode**.
    This matters: with the top bar on, or with the "App mode" layout, EdgeTX draws its own menu
    button (the EdgeTX logo) over the top-left corner of the widget. You still reach the menus with
-   the SYS and MDL keys.
+   the SYS and MDL keys, and the widget's own top bar shows the radio battery.
 4. Tap the zone and select **WL Attitude Ind**, **WL Avionics**, **WL Maps** or **WL Flight Stats**.
 
 Repeat with more screens if you want more than one widget; swipe between them in flight.
@@ -357,9 +361,9 @@ It also renders screenshots like the ones in this article.
 
 | Widget | Version | Status |
 |---|---|---|
-| WL Attitude Ind | 0.4.0 | Version 0.2 flown on a TX16S MK2; sound call-outs and the Timer 1 card confirmed on a TX16S MK2 |
-| WL Avionics | 0.4.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric) and the Timer 1 card confirmed on a TX16S MK2 |
-| WL Maps | 0.3.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric) and the Timer 1 card confirmed on a TX16S MK2 |
+| WL Attitude Ind | 0.5.0 | Version 0.2 flown on a TX16S MK2; sound call-outs, the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
+| WL Avionics | 0.5.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
+| WL Maps | 0.4.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
 | WL Flight Stats | 0.1.0 | Flown on a TX16S MK2: flights saved after landing, charts, history browsing and reload after a power cycle confirmed |
 | MK3 builds | same versions | Validated in the simulator at 800×480; waiting for hardware |
 
