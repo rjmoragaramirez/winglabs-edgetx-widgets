@@ -26,6 +26,10 @@ each flight and shows its charts after landing:
 
 Each one comes in two builds: **TX16S MK2** (480×272) and **TX16S MK3** (800×480).
 
+> **Use at your own risk.** These widgets are free hobby software provided "as is", with no
+> warranty. See the [Disclaimer](#disclaimer) and the [compatibility table](#compatibility) before
+> you fly with them.
+
 ---
 
 ## 1. What is on the screen
@@ -195,6 +199,25 @@ In a small zone it shows max altitude, max speed, used mAh and minimum cell of t
 
 The widget reads these sensors, which INAV creates over CRSF: RQly, 1RSS, TPWR, RxBt, Curr, Capa,
 Bat%, FM, GPS, GSpd, Hdg, Alt, Sats, Ptch, Roll, Yaw and VSpd.
+
+### Compatibility
+
+The widgets are laid out for two screen sizes: 480×272 (MK2 build) and 800×480 (MK3 build). Only
+the **RadioMaster TX16S MK2** has been tested on real hardware. The other radios below have the
+same screen size and run EdgeTX, so they should work, but they have not been tested.
+
+| Radio | Screen | Build to use | Status |
+|---|---|---|---|
+| **RadioMaster TX16S MK2** | 480×272 | MK2 | **Tested** (all four widgets flown) |
+| RadioMaster TX16S MK3 | 800×480 | MK3 | Should be compatible, **not tested** (simulator only) |
+| RadioMaster TX16S (original / MK1) | 480×272 | MK2 | Should be compatible, **not tested** |
+| Jumper T16 / T18 | 480×272 | MK2 | Should be compatible, **not tested** |
+| FrSky Horus X10 / X10S / X12S (with EdgeTX) | 480×272 | MK2 | Should be compatible, **not tested** |
+| Color radios with other screen sizes (for example 480×320 or 320×480) | other | none | **Not supported** (the layout will not fit) |
+| Black-and-white radios (Boxer, Zorro, Pocket, TX12, etc.) | monochrome | none | **Not supported** |
+
+If you try them on a radio marked "not tested", start on the bench with the model disarmed, and
+let us know how it goes by opening an issue on GitHub.
 
 ---
 
@@ -387,6 +410,21 @@ article_images/         images used in this document
 ```
 
 Each project folder has its own README with the details of that widget.
+
+## Disclaimer
+
+These widgets are free hobby software, provided "as is", without warranty of any kind. **If you
+use them, you do so entirely at your own risk.**
+
+- They are a visual aid only. They do not replace your radio's own telemetry alarms, your
+  failsafe setup, or keeping the aircraft in sight as your local rules require.
+- Telemetry can be late, wrong or lost. Never base a safety decision only on what a widget shows.
+- Test every widget on the bench, with the model disarmed or the propeller removed, before you fly
+  with it, and again after every update of the widgets or of EdgeTX.
+- Only the RadioMaster TX16S MK2 has been tested (see [Compatibility](#compatibility)).
+- WingLabs and the authors are not responsible for any crash, lost aircraft, damage to property,
+  injury or any other loss that results from using these widgets.
+- You are responsible for flying safely and legally (AMA, FAA or your country's rules).
 
 ## License
 
