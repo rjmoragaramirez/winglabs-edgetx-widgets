@@ -204,17 +204,24 @@ Bat%, FM, GPS, GSpd, Hdg, Alt, Sats, Ptch, Roll, Yaw and VSpd.
 
 The widgets are laid out for two screen sizes: 480×272 (MK2 build) and 800×480 (MK3 build). Only
 the **RadioMaster TX16S MK2** has been tested on real hardware. The other radios below have the
-same screen size and run EdgeTX, so they should work, but they have not been tested.
+same screen size (checked against the EdgeTX supported-radios list and the screen size each
+radio's EdgeTX firmware is built for), so they should work, but they have not been tested. The EdgeTX column is the first version that runs both the widgets and that radio.
 
-| Radio | Screen | Build to use | Status |
-|---|---|---|---|
-| **RadioMaster TX16S MK2** | 480×272 | MK2 | **Tested** (all four widgets flown) |
-| RadioMaster TX16S MK3 | 800×480 | MK3 | Should be compatible, **not tested** (simulator only) |
-| RadioMaster TX16S (original / MK1) | 480×272 | MK2 | Should be compatible, **not tested** |
-| Jumper T16 / T18 | 480×272 | MK2 | Should be compatible, **not tested** |
-| FrSky Horus X10 / X10S / X12S (with EdgeTX) | 480×272 | MK2 | Should be compatible, **not tested** |
-| Color radios with other screen sizes (for example 480×320 or 320×480) | other | none | **Not supported** (the layout will not fit) |
-| Black-and-white radios (Boxer, Zorro, Pocket, TX12, etc.) | monochrome | none | **Not supported** |
+| Radio | Screen | EdgeTX | Build to use | Status |
+|---|---|---|---|---|
+| **RadioMaster TX16S MK2** | 480×272 | 2.11+ | MK2 | **Tested** (all four widgets flown) |
+| RadioMaster TX16S (original) / TX16S MAX | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
+| RadioMaster TX16S MK3 / MK3 MAX | 800×480 | 2.12+ | MK3 | Should be compatible, **not tested** (simulator only) |
+| Jumper T16 / T16 Plus / T16 Pro Hall | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
+| Jumper T18 / T18 Lite / T18 Pro | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
+| FrSky Horus X10 / X10S / X10 Express / X10S Express | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** (no touch screen: use the keys in WL Flight Stats) |
+| FrSky Horus X12S / X12S-IRSM | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** (no touch screen: use the keys in WL Flight Stats) |
+| HelloRadioSky V16 | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
+| FatFish F16 | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** |
+| iFlight Commando 14 | 480×272 | 2.12.3+ | MK2 | Should be compatible, **not tested** |
+| SenduWing H17 | 480×272 | 2.12.5+ | MK2 | Should be compatible, **not tested** |
+| Color radios with other screen sizes (Jumper T15, RadioMaster TX15, FlySky NV14/EL18/PL18…) | other | | none | **Not supported** (the layout will not fit) |
+| Black-and-white radios (Boxer, Zorro, Pocket, TX12, etc.) | monochrome | | none | **Not supported** |
 
 If you try them on a radio marked "not tested", start on the bench with the model disarmed, and
 let us know how it goes by opening an issue on GitHub.
