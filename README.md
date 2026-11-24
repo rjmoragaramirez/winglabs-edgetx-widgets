@@ -24,7 +24,8 @@ each flight and shows its charts after landing:
 | **WL Maps** | Full-height moving map | FPV and longer flights, orientation and finding the model |
 | **WL Flight Stats** | Voltage, current, altitude and speed charts of the last flight, max altitude and max speed | Reviewing each flight after landing; keeps the last 8 flights per model |
 
-Each one comes in two builds: **TX16S MK2** (480×272) and **TX16S MK3** (800×480).
+Each one comes in three builds: **TX16S MK2** (480×272), **TX16S MK3** (800×480) and
+**RadioMaster TX15** (480×320).
 
 > **Use at your own risk.** These widgets are free hobby software provided "as is", with no
 > warranty. See the [Disclaimer](#disclaimer) and the [compatibility table](#compatibility) before
@@ -186,23 +187,24 @@ In a small zone it shows max altitude, max speed, used mAh and minimum cell of t
 
 ## 2. Requirements
 
-| | TX16S MK2 build | TX16S MK3 build |
-|---|---|---|
-| Screen | 480×272 | 800×480 |
-| Firmware | **EdgeTX 2.11 or later** (2.11.2+ recommended) | **EdgeTX 2.12 or later** (first release supporting the MK3) |
-| Project folder | `widgets_edgetx\480x272px\` | `widgets_edgetx\800x480px\` |
+| | TX16S MK2 build | TX16S MK3 build | TX15 build |
+|---|---|---|---|
+| Screen | 480×272 | 800×480 | 480×320 |
+| Firmware | **EdgeTX 2.11 or later** (2.11.2+ recommended) | **EdgeTX 2.12 or later** (first release supporting the MK3) | **EdgeTX 3.0 or later** (first release supporting the TX15) |
+| Project folder | `widgets_edgetx\480x272px\` | `widgets_edgetx\800x480px\` | `widgets_edgetx\480x320px\` |
 
 - **Link**: ExpressLRS (CRSF telemetry).
 - **Flight controller**: INAV, sending CRSF telemetry: attitude, GPS, battery, flight mode and so on.
-- **SD card**: a few hundred KB for the widgets. The optional photo map needs about 25 MB on the MK2
-  and about 70 MB on the MK3 per field (5-mile radius).
+- **SD card**: a few hundred KB for the widgets. The optional photo map needs about 25 MB on the MK2,
+  about 35 MB on the TX15 and about 70 MB on the MK3 per field (5-mile radius).
 
 The widget reads these sensors, which INAV creates over CRSF: RQly, 1RSS, TPWR, RxBt, Curr, Capa,
 Bat%, FM, GPS, GSpd, Hdg, Alt, Sats, Ptch, Roll, Yaw and VSpd.
 
 ### Compatibility
 
-The widgets are laid out for two screen sizes: 480×272 (MK2 build) and 800×480 (MK3 build). Only
+The widgets are laid out for three screen sizes: 480×272 (MK2 build), 800×480 (MK3 build) and
+480×320 (TX15 build). Only
 the **RadioMaster TX16S MK2** has been tested on real hardware. The other radios below have the
 same screen size (checked against the EdgeTX supported-radios list and the screen size each
 radio's EdgeTX firmware is built for), so they should work, but they have not been tested. The EdgeTX column is the first version that runs both the widgets and that radio.
@@ -220,7 +222,10 @@ radio's EdgeTX firmware is built for), so they should work, but they have not be
 | FatFish F16 | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** |
 | iFlight Commando 14 | 480×272 | 2.12.3+ | MK2 | Should be compatible, **not tested** |
 | SenduWing H17 | 480×272 | 2.12.5+ | MK2 | Should be compatible, **not tested** |
-| Color radios with other screen sizes (Jumper T15, RadioMaster TX15, FlySky NV14/EL18/PL18…) | other | | none | **Not supported** (the layout will not fit) |
+| RadioMaster TX15 / TX15 MAX | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** (simulator only) |
+| Jumper T15 / T15 Pro | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** |
+| FlySky PL18 / PL18EV | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** |
+| Portrait color radios (FlySky NV14 / EL18) and other screen sizes | other | | none | **Not supported** (the layout will not fit) |
 | Black-and-white radios (Boxer, Zorro, Pocket, TX12, etc.) | monochrome | | none | **Not supported** |
 
 If you try them on a radio marked "not tested", start on the bench with the model disarmed, and
@@ -235,7 +240,7 @@ let us know how it goes by opening an issue on GitHub.
 Connect the radio to the PC in USB storage mode, or take the SD card out, and copy the widget
 folders into `/WIDGETS/` on the card. Use the build for your radio:
 
-| Widget | Copy this folder (from `480x272px\` or `800x480px\`) | To the SD card |
+| Widget | Copy this folder (from `480x272px\`, `800x480px\` or `480x320px\`) | To the SD card |
 |---|---|---|
 | WL Attitude Ind | `WLAttitudeInd\WIDGETS\WLAttitudeInd` | `/WIDGETS/WLAttitudeInd/` |
 | WL Avionics | `WLAvionics\WIDGETS\WLAvionics` | `/WIDGETS/WLAvionics/` |
@@ -291,7 +296,7 @@ How strongly the radio vibrates also depends on *Radio Setup → Haptic* (length
 
 Photo tiles are made on a PC for the fields you fly at (anywhere in the USA). You need Python 3
 with the Pillow package. From the `WLAvionics` folder of your build (`480x272px\WLAvionics` for the
-MK2, `800x480px\WLAvionics` for the MK3), run, with your field's coordinates:
+MK2, `800x480px\WLAvionics` for the MK3, `480x320px\WLAvionics` for the TX15), run, with your field's coordinates:
 
 ```
 python tools/maptiles/make_field.py --name ama --lat 40.1666 --lon -85.3195 --radius-mi 5
@@ -305,7 +310,7 @@ python tools/maptiles/make_field.py --name ama --lat 40.1666 --lon -85.3195 --ra
 - Run it once per field.
 - For a small field you want sharp at every zoom, add `--fine-mi 2`: the three closest zoom
   steps then cover 2 miles around the field instead of the default radius.
-- A 5-mile radius takes about 25 MB on the MK2 and about 70 MB on the MK3.
+- A 5-mile radius takes about 25 MB on the MK2, about 35 MB on the TX15 and about 70 MB on the MK3.
 
 Then copy `tools\maptiles\out\WLMAP` to the **root** of the SD card, so it ends up as `/WLMAP/`.
 WL Avionics and WL Maps share this folder.
@@ -343,6 +348,7 @@ map, so you never see half a photo.
 | Horizon moves the wrong way | Pitch/roll signs can be flipped in `telem.lua` (`PITCH_SIGN`, `ROLL_SIGN`). |
 | No satellite photo | `/WLMAP/` missing or in the wrong place (it must be at the SD root), MapPhoto off, metric units, home outside the photo area, or tiles made for the other radio model. |
 | The MK3 widgets do not appear | The MK3 build needs EdgeTX 2.12 or later. |
+| The TX15 widgets do not appear | The TX15 build needs EdgeTX 3.0 or later. |
 | WL Flight Stats does not save flights | The `logs` folder must exist in `/WIDGETS/WLFlightStats/`, the flight must last longer than *MinFlight*, and the FM sensor must be discovered (it gives the arm state). |
 | Older flights cannot be selected | EdgeTX only passes touch and roller events to a widget in full screen: open it full screen first. |
 
@@ -396,6 +402,7 @@ It also renders screenshots like the ones in this article.
 | WL Maps | 0.4.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
 | WL Flight Stats | 0.1.0 | Flown on a TX16S MK2: flights saved after landing, charts, history browsing and reload after a power cycle confirmed |
 | MK3 builds | same versions | Validated in the simulator at 800×480; waiting for hardware |
+| TX15 builds | same versions | Validated in the simulator at 480×320 (same Lua code as the MK2 build); waiting for hardware |
 
 Still to confirm on the radio: the exact font sizes, how the vibration pulses feel, tile loading
 time when crossing photo tiles, and that the aircraft position over the photo matches the ground.
@@ -413,6 +420,7 @@ Ideas for next versions: log playback.
   WLMaps/               WIDGETS/WLMaps         + tools/sim
   WLFlightStats/        WIDGETS/WLFlightStats  + tools/sim
 800x480px/              TX16S MK3 builds (EdgeTX 2.12+), same structure
+480x320px/              RadioMaster TX15 builds (EdgeTX 3.0+), same structure (same Lua code as 480x272px)
 article_images/         images used in this document
 ```
 

@@ -13,6 +13,8 @@ Each widget layout has its own ring size in pixels, so tiles are made per layout
     --radio mk2full  WL Maps (full-height map),              TX16S MK2 480x272: ring 111 px, 256 px tiles
     --radio mk3      WL Avionics,                            TX16S MK3 800x480: ring 85 px, 512 px tiles
     --radio mk3full  WL Maps,                                TX16S MK3 800x480: ring 207 px, 512 px tiles
+    --radio tx15     WL Avionics,                            RadioMaster TX15 480x320: ring 54 px, 256 px tiles
+    --radio tx15full WL Maps,                                RadioMaster TX15 480x320: ring 135 px, 256 px tiles
     --radio all      both layouts of this project's screen size (DEFAULT_SCREEN below)
 Tiles are big enough that at most 2x2 are visible (EdgeTX keeps 8 decoded images cached).
 
@@ -55,8 +57,10 @@ RADIOS = {
     "mk2full": {"ring": 111, "tile": 256, "fine_mi": [0.25, 0.5, 1], "max_n": 24},   # bigger map = more px per mile
     "mk3": {"ring": 85, "tile": 512, "fine_mi": [0.5, 1, 2], "max_n": 16},
     "mk3full": {"ring": 207, "tile": 512, "fine_mi": [0.25, 0.5, 1], "max_n": 16},
+    "tx15": {"ring": 54, "tile": 256, "fine_mi": [0.5, 1, 2], "max_n": 24},
+    "tx15full": {"ring": 135, "tile": 256, "fine_mi": [0.25, 0.5, 1], "max_n": 24},
 }
-SCREENS = {"480x272": ["mk2", "mk2full"], "800x480": ["mk3", "mk3full"]}
+SCREENS = {"480x272": ["mk2", "mk2full"], "800x480": ["mk3", "mk3full"], "480x320": ["tx15", "tx15full"]}
 DEFAULT_SCREEN = "800x480"   # this project's radio screen
 # max_n: max tiles per side and level (coarser levels still reach the full radius)
 
