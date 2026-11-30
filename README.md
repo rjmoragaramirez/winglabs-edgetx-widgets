@@ -204,8 +204,8 @@ Bat%, FM, GPS, GSpd, Hdg, Alt, Sats, Ptch, Roll, Yaw and VSpd.
 ### Compatibility
 
 The widgets are laid out for three screen sizes: 480×272 (MK2 build), 800×480 (MK3 build) and
-480×320 (TX15 build). Only
-the **RadioMaster TX16S MK2** has been tested on real hardware. The other radios below have the
+480×320 (TX15 build). The **RadioMaster TX16S MK2** and the **RadioMaster TX16S MK3** have been
+tested on real hardware. The other radios below have the
 same screen size (checked against the EdgeTX supported-radios list and the screen size each
 radio's EdgeTX firmware is built for), so they should work, but they have not been tested. The EdgeTX column is the first version that runs both the widgets and that radio.
 
@@ -213,7 +213,7 @@ radio's EdgeTX firmware is built for), so they should work, but they have not be
 |---|---|---|---|---|
 | **RadioMaster TX16S MK2** | 480×272 | 2.11+ | MK2 | **Tested** (all four widgets flown) |
 | RadioMaster TX16S (original) / TX16S MAX | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
-| RadioMaster TX16S MK3 / MK3 MAX | 800×480 | 2.12+ | MK3 | Should be compatible, **not tested** (simulator only) |
+| **RadioMaster TX16S MK3** / MK3 MAX | 800×480 | 2.12+ | MK3 | **Tested** on a TX16S MK3 with EdgeTX 2.12.6 (WL Attitude Ind 0.5.1, WL Avionics 0.5.1 and WL Maps 0.4.1 or later required: older versions crash the MK3) |
 | Jumper T16 / T16 Plus / T16 Pro Hall | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
 | Jumper T18 / T18 Lite / T18 Pro | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
 | FrSky Horus X10 / X10S / X10 Express / X10S Express | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** (no touch screen: use the keys in WL Flight Stats) |
@@ -348,6 +348,7 @@ map, so you never see half a photo.
 | Horizon moves the wrong way | Pitch/roll signs can be flipped in `telem.lua` (`PITCH_SIGN`, `ROLL_SIGN`). |
 | No satellite photo | `/WLMAP/` missing or in the wrong place (it must be at the SD root), MapPhoto off, metric units, home outside the photo area, or tiles made for the other radio model. |
 | The MK3 widgets do not appear | The MK3 build needs EdgeTX 2.12 or later. |
+| The radio goes into Emergency Mode when a widget is added | Update to WL Attitude Ind 0.5.1, WL Avionics 0.5.1 and WL Maps 0.4.1 or later. Older versions trip an EdgeTX 2.12 bug on the TX16S MK3. |
 | The TX15 widgets do not appear | The TX15 build needs EdgeTX 3.0 or later. |
 | WL Flight Stats does not save flights | The `logs` folder must exist in `/WIDGETS/WLFlightStats/`, the flight must last longer than *MinFlight*, and the FM sensor must be discovered (it gives the arm state). |
 | Older flights cannot be selected | EdgeTX only passes touch and roller events to a widget in full screen: open it full screen first. |
@@ -372,6 +373,10 @@ for a whole flight:
   intervals double in length when the buffer fills. Its page is built in stages, one chart per
   frame, so no call comes near the processor limit.
 - No global variables, and the model's timers are only read (for the Timer 1 card), never changed.
+- Objects that move and can also be hidden (the home arrow, the pitch ladder, the aircraft and
+  trail on the map, the photo tiles) are placed inside a plain box, and the box is what gets
+  hidden. EdgeTX 2.12.6 on the TX16S MK3 crashes into Emergency Mode when a moving line is hidden
+  directly; we tracked this down on the radio with a test widget, one screen element at a time.
 
 Every build has a **desktop simulator**: `tools/sim/run_sim.py`, which needs Python with lupa and
 Pillow. It runs the real widget code against a strict model of the EdgeTX API and flies a
@@ -397,11 +402,11 @@ It also renders screenshots like the ones in this article.
 
 | Widget | Version | Status |
 |---|---|---|
-| WL Attitude Ind | 0.5.0 | Version 0.2 flown on a TX16S MK2; sound call-outs, the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
-| WL Avionics | 0.5.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
-| WL Maps | 0.4.0 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2 |
+| WL Attitude Ind | 0.5.1 | Version 0.2 flown on a TX16S MK2; sound call-outs, the Timer 1 card and the radio battery confirmed on a TX16S MK2; 0.5.1 runs on a TX16S MK3 |
+| WL Avionics | 0.5.1 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2; 0.5.1 runs on a TX16S MK3 |
+| WL Maps | 0.4.1 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2; 0.4.1 runs on a TX16S MK3 |
 | WL Flight Stats | 0.1.0 | Flown on a TX16S MK2: flights saved after landing, charts, history browsing and reload after a power cycle confirmed |
-| MK3 builds | same versions | Validated in the simulator at 800×480; waiting for hardware |
+| MK3 builds | same versions | Tested on a TX16S MK3 (EdgeTX 2.12.6): all four widgets run; 0.5.1 / 0.4.1 fix an Emergency Mode crash on this radio |
 | TX15 builds | same versions | Validated in the simulator at 480×320 (same Lua code as the MK2 build); waiting for hardware |
 
 Still to confirm on the radio: the exact font sizes, how the vibration pulses feel, tile loading
@@ -436,7 +441,7 @@ use them, you do so entirely at your own risk.**
 - Telemetry can be late, wrong or lost. Never base a safety decision only on what a widget shows.
 - Test every widget on the bench, with the model disarmed or the propeller removed, before you fly
   with it, and again after every update of the widgets or of EdgeTX.
-- Only the RadioMaster TX16S MK2 has been tested (see [Compatibility](#compatibility)).
+- Only the RadioMaster TX16S MK2 and TX16S MK3 have been tested (see [Compatibility](#compatibility)).
 - WingLabs and the authors are not responsible for any crash, lost aircraft, damage to property,
   injury or any other loss that results from using these widgets.
 - You are responsible for flying safely and legally (AMA, FAA or your country's rules).

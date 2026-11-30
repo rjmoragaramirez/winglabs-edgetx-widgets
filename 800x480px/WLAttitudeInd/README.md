@@ -85,6 +85,7 @@ off" test: 70 s without telemetry → exactly 3 alerts and 9 haptic pulses.
 
 ## Changes
 
+- **0.5.1** (2026-11-29): fixes an Emergency Mode crash on the TX16S MK3 (EdgeTX 2.12.6) when the widget is added. EdgeTX crashes when a moving line is hidden directly, so the moving parts that can be hidden (home arrow, pitch ladder) now sit inside a box that is hidden instead. Nothing changes on screen.
 - **0.3.0** (2026-11-09): sound call-outs only for GPS fix/lost (rising/falling tone), battery every 10 % (FC Bat%, else a LiPo estimate from the smoothed cell voltage), altitude ceiling (*AltWarn*) and the new low-altitude call (*AltLow*, after climbing above it); numbers spoken with the radio's own voice pack. Arming, flight modes, telemetry lost, failsafe, battery low/critical and weak link are now silent (banner + haptic). Battery alerts use a ~3 s smoothed cell voltage so throttle sag no longer trips them. *Sounds* is now Voice / Tones / Off.
 - **0.2.0** (2026-10-07): "telemetry lost" (and failsafe, battery, altitude, weak link) alerts at most
   3 times, re-armed when the condition clears; haptic as short pulses (arm 2, disarm 1, alerts 3);
