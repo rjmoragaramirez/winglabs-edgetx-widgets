@@ -64,6 +64,13 @@ return function(wgt)
              rounded = px(8), color = T.surface, children = children }
   end
   local function str(key) return function() return t.s[key] end end
+  -- EdgeTX 2.12 on the TX16S MK3 crashes (Emergency Mode) when an object that has a dynamic
+  -- geometry function (pts/pos/file) also has a visible function. Never combine them: put the
+  -- object in a plain box the size of its parent and give the box the visible function.
+  local function hideBox(w, h, vis, child)
+    return { type = "box", x = 0, y = 0, w = w, h = h, scrollDir = 0, scrollBar = false, visible = vis,
+             children = { child } }
+  end
 
   -- Home arrow: two polylines rotated by t.homeRel, preallocated, 5 deg steps
   local function homeArrow(cx, cy, r)
@@ -87,12 +94,13 @@ return function(wgt)
     end
     upd()
     local vis = function() return t.home ~= nil end
+    local bw, bh = cx + r + px(4), cy + r + px(4)
     return
       { type = "circle", x = cx, y = cy, radius = r, filled = false, thickness = px(2), color = T.border },
-      { type = "line", pts = function() upd(); return head end, thickness = px(3), rounded = true,
-        color = T.accent, visible = vis },
-      { type = "line", pts = function() return shaft end, thickness = px(3), rounded = true,
-        color = T.accent, visible = vis }
+      hideBox(bw, bh, vis, { type = "line", pts = function() upd(); return head end, thickness = px(3),
+        rounded = true, color = T.accent }),
+      hideBox(bw, bh, vis, { type = "line", pts = function() return shaft end, thickness = px(3),
+        rounded = true, color = T.accent })
   end
 
   ---------------------------------------------------------------- horizon
@@ -118,10 +126,12 @@ return function(wgt)
     local function addC(v) cc[#cc + 1] = v end
     for i = 1, #g.marks do
       local m = g.marks[i]
-      local vis = function() return m.show end
+      local box = { type = "box", x = 0, y = 0, w = g.size, h = g.size, scrollDir = 0, scrollBar = false,
+                    visible = function() return m.show end, children = {} }
       for j = 1, #m.segs do
-        addC({ type = "line", pts = seg(m.segs[j]), thickness = kp(m.thick), color = T.ladder, visible = vis })
+        box.children[j] = { type = "line", pts = seg(m.segs[j]), thickness = kp(m.thick), color = T.ladder }
       end
+      addC(box)
     end
     for i = 1, #g.ticks do
       addC({ type = "line", pts = g.ticks[i], thickness = kp(4), color = ink })
@@ -138,10 +148,10 @@ return function(wgt)
     for i = 1, #g.marks do
       local m = g.marks[i]
       if m.text then
-        add({ type = "label", w = 2 * floor(20 * S + 0.5), text = m.text, font = 0, color = T.ladder, align = CENTER,
-              pos = function() return m.lx, m.ly end, visible = function() return m.showL end })
-        add({ type = "label", w = 2 * floor(20 * S + 0.5), text = m.text, font = 0, color = T.ladder, align = CENTER,
-              pos = function() return m.rx, m.ry end, visible = function() return m.showR end })
+        add(hideBox(w, ph, function() return m.showL end, { type = "label", w = 2 * floor(20 * S + 0.5),
+              text = m.text, font = 0, color = T.ladder, align = CENTER, pos = function() return m.lx, m.ly end }))
+        add(hideBox(w, ph, function() return m.showR end, { type = "label", w = 2 * floor(20 * S + 0.5),
+              text = m.text, font = 0, color = T.ladder, align = CENTER, pos = function() return m.rx, m.ry end }))
       end
     end
 
