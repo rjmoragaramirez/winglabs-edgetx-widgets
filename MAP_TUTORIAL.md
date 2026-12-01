@@ -78,6 +78,11 @@ If you already have the widget files on your computer, skip this step.
 - The **first** number is the **latitude** (positive in the USA).
 - The **second** number is the **longitude** (always **negative** in the USA: keep the minus sign).
 
+![Coordinates of the AMA field in Muncie](article_images/tutorial_field_coordinates.png)
+
+*Example: the AMA International Aeromodeling Center in Muncie, Indiana. Right-click where you
+stand to fly and copy the two numbers.*
+
 Write them down, you need them in Step 6.
 
 ## Step 5: open a command window in the right folder
@@ -177,6 +182,10 @@ at every zoom over the whole area you fly. It downloads more tiles.
    the whole map.
 
 The photo works with imperial and metric units.
+
+![WL Maps over the AMA field](article_images/wl_maps.png)
+
+*The result: WL Maps flying over the satellite photo of the AMA field in Muncie.*
 
 ---
 
