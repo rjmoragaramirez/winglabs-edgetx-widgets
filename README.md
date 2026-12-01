@@ -1,8 +1,10 @@
 # WingLabs EdgeTX Widgets: INAV telemetry, attitude indicator, moving map and flight statistics for color radios
 
-*WingLabs · October 2026 · updated November 2026*
+*WingLabs · October 2026 · updated December 2026*
 
 **Download:** [github.com/rjmoragaramirez/winglabs-edgetx-widgets](https://github.com/rjmoragaramirez/winglabs-edgetx-widgets) (free and open source, MIT license)
+
+**New:** [step-by-step tutorial to make the satellite photo map of your field](MAP_TUTORIAL.md), no programming needed.
 
 ![WL Avionics on a TX16S MK2](article_images/wl_avionics.png)
 
@@ -204,8 +206,8 @@ Bat%, FM, GPS, GSpd, Hdg, Alt, Sats, Ptch, Roll, Yaw and VSpd.
 ### Compatibility
 
 The widgets are laid out for three screen sizes: 480×272 (MK2 build), 800×480 (MK3 build) and
-480×320 (TX15 build). The **RadioMaster TX16S MK2** and the **RadioMaster TX16S MK3** have been
-tested on real hardware. The other radios below have the
+480×320 (TX15 build). The **RadioMaster TX16S MK2**, the **RadioMaster TX16S MK3** and the
+**RadioMaster TX15** have been tested on real hardware. The other radios below have the
 same screen size (checked against the EdgeTX supported-radios list and the screen size each
 radio's EdgeTX firmware is built for), so they should work, but they have not been tested. The EdgeTX column is the first version that runs both the widgets and that radio.
 
@@ -222,7 +224,7 @@ radio's EdgeTX firmware is built for), so they should work, but they have not be
 | FatFish F16 | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** |
 | iFlight Commando 14 | 480×272 | 2.12.3+ | MK2 | Should be compatible, **not tested** |
 | SenduWing H17 | 480×272 | 2.12.5+ | MK2 | Should be compatible, **not tested** |
-| RadioMaster TX15 / TX15 MAX | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** (simulator only) |
+| **RadioMaster TX15** / TX15 MAX | 480×320 | 3.0+ | TX15 | **Tested** on a RadioMaster TX15 by a fellow pilot: everything worked |
 | Jumper T15 / T15 Pro | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** |
 | FlySky PL18 / PL18EV | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** |
 | Portrait color radios (FlySky NV14 / EL18) and other screen sizes | other | | none | **Not supported** (the layout will not fit) |
@@ -293,6 +295,9 @@ default 20): how long the model must be armed for the flight to be saved.
 How strongly the radio vibrates also depends on *Radio Setup → Haptic* (length and strength).
 
 ### Step 5 (optional): the satellite photo map
+
+**First time? Follow the [step-by-step tutorial](MAP_TUTORIAL.md)**: it covers installing Python,
+finding your field's coordinates, running the tool and copying the photo to the radio.
 
 Photo tiles are made on a PC for the fields you fly at (anywhere in the USA). You need Python 3
 with the Pillow package. From the `WLAvionics` folder of your build (`480x272px\WLAvionics` for the
@@ -407,7 +412,7 @@ It also renders screenshots like the ones in this article.
 | WL Maps | 0.4.1 | Flown on a TX16S MK2; sound call-outs, the satellite photo (imperial and metric), the Timer 1 card and the radio battery confirmed on a TX16S MK2; 0.4.1 runs on a TX16S MK3 |
 | WL Flight Stats | 0.1.0 | Flown on a TX16S MK2: flights saved after landing, charts, history browsing and reload after a power cycle confirmed |
 | MK3 builds | same versions | Tested on a TX16S MK3 (EdgeTX 2.12.6): all four widgets run; 0.5.1 / 0.4.1 fix an Emergency Mode crash on this radio |
-| TX15 builds | same versions | Validated in the simulator at 480×320 (same Lua code as the MK2 build); waiting for hardware |
+| TX15 builds | same versions | Tested on a RadioMaster TX15 by a fellow pilot: everything worked (same Lua code as the MK2 build) |
 
 Still to confirm on the radio: the exact font sizes, how the vibration pulses feel, tile loading
 time when crossing photo tiles, and that the aircraft position over the photo matches the ground.
@@ -427,6 +432,7 @@ Ideas for next versions: log playback.
 800x480px/              TX16S MK3 builds (EdgeTX 2.12+), same structure
 480x320px/              RadioMaster TX15 builds (EdgeTX 3.0+), same structure (same Lua code as 480x272px)
 article_images/         images used in this document
+MAP_TUTORIAL.md         step-by-step tutorial: satellite photo map of your field
 ```
 
 Each project folder has its own README with the details of that widget.
@@ -441,7 +447,7 @@ use them, you do so entirely at your own risk.**
 - Telemetry can be late, wrong or lost. Never base a safety decision only on what a widget shows.
 - Test every widget on the bench, with the model disarmed or the propeller removed, before you fly
   with it, and again after every update of the widgets or of EdgeTX.
-- Only the RadioMaster TX16S MK2 and TX16S MK3 have been tested (see [Compatibility](#compatibility)).
+- Only the RadioMaster TX16S MK2, TX16S MK3 and TX15 have been tested (see [Compatibility](#compatibility)).
 - WingLabs and the authors are not responsible for any crash, lost aircraft, damage to property,
   injury or any other loss that results from using these widgets.
 - You are responsible for flying safely and legally (AMA, FAA or your country's rules).

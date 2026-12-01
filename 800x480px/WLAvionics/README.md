@@ -59,6 +59,8 @@ every time they change, which fragments RAM at 20 Hz.
 
 ## Satellite photo of the flying field (optional)
 
+Step-by-step guide for beginners: [MAP_TUTORIAL.md](../../MAP_TUTORIAL.md).
+
 USGS NAIP imagery (US public domain, ~0.6 m/px, USA only).
 
 1. Make the tiles on the PC (Python with Pillow):
@@ -78,8 +80,8 @@ USGS NAIP imagery (US public domain, ~0.6 m/px, USA only).
 
 On the radio: arming sets home and picks the nearest field that contains it. At most 4 tiles are
 used at a time (EdgeTX's LVGL cache keeps 8 decoded images), so a tile is read from the SD card
-once and the next one is loaded only when crossing into it. Without `/WLMAP`, outside the area or
-with metric units: vector map without photo.
+once and the next one is loaded only when crossing into it. Without `/WLMAP` or outside the area:
+vector map without photo (the photo works in imperial and metric).
 
 Example above: the AMA International Aeromodeling Center, Muncie, Indiana. Use your own field's
 coordinates. Tiles are not stored in the repository: generate them for your fields.

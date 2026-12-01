@@ -28,6 +28,8 @@ speed and home cards are the same as in the other two widgets. Target: TX16S MK3
 
 ## Satellite photo (optional)
 
+Step-by-step guide for beginners: [MAP_TUTORIAL.md](../../MAP_TUTORIAL.md).
+
 Tiles are made with the generator in the WL Avionics project and shared by both map widgets:
 
 ```

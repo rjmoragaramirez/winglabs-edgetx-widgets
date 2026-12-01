@@ -29,6 +29,8 @@ point changes; the widget works around it and the simulator checks it).
 
 ## Satellite photo (optional)
 
+Step-by-step guide for beginners: [MAP_TUTORIAL.md](../../MAP_TUTORIAL.md).
+
 Tiles are made with the generator in the WL Avionics project and shared by both map widgets:
 
 ```

@@ -15,9 +15,9 @@ Optional satellite photo underneath (see below). Target: RadioMaster TX15 (480×
 **Requires EdgeTX 3.0 or later** (the first release for the RadioMaster TX15). This is the
 RadioMaster TX15 build (480×320): the Lua code is identical to the TX16S MK2 build in
 `widgets_edgetx\480x272px` (same EdgeTX scale, 1.0; the cards simply get taller); only the
-simulator size, map tile sets and screenshots differ. **Not tested on a real TX15 yet**
-(simulator only). Other 480×320 landscape color radios (Jumper T15 / T15 Pro, FlySky PL18 /
-PL18EV) use the same screen and should work too, also untested.
+simulator size, map tile sets and screenshots differ. **Tested on a real RadioMaster TX15**
+(December 2026): everything worked. Other 480×320 landscape color radios (Jumper T15 / T15 Pro,
+FlySky PL18 / PL18EV) use the same screen and should work too, but are untested.
 
 A color-screen telemetry widget for EdgeTX with a modern LVGL UI and themes, built to stay
 responsive for the whole flight.
@@ -64,6 +64,8 @@ every time they change, which fragments RAM at 20 Hz.
 
 ## Satellite photo of the flying field (optional)
 
+Step-by-step guide for beginners: [MAP_TUTORIAL.md](../../MAP_TUTORIAL.md).
+
 USGS NAIP imagery (US public domain, ~0.6 m/px, USA only).
 
 1. Make the tiles on the PC (Python with Pillow):
@@ -83,8 +85,8 @@ USGS NAIP imagery (US public domain, ~0.6 m/px, USA only).
 
 On the radio: arming sets home and picks the nearest field that contains it. At most 4 tiles are
 used at a time (EdgeTX's LVGL cache keeps 8 decoded images), so a tile is read from the SD card
-once and the next one is loaded only when crossing into it. Without `/WLMAP`, outside the area or
-with metric units: vector map without photo.
+once and the next one is loaded only when crossing into it. Without `/WLMAP` or outside the area:
+vector map without photo (the photo works in imperial and metric).
 
 Example above: the AMA International Aeromodeling Center, Muncie, Indiana. Use your own field's
 coordinates. Tiles are not stored in the repository: generate them for your fields.

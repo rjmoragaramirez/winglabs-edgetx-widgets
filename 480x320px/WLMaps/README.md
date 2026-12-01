@@ -16,9 +16,9 @@ speed and home cards are the same as in the other two widgets. Target: RadioMast
 **Requires EdgeTX 3.0 or later** (the first release for the RadioMaster TX15). This is the
 RadioMaster TX15 build (480×320): the Lua code is identical to the TX16S MK2 build in
 `widgets_edgetx\480x272px` (same EdgeTX scale, 1.0; the cards simply get taller); only the
-simulator size, map tile sets and screenshots differ. **Not tested on a real TX15 yet**
-(simulator only). Other 480×320 landscape color radios (Jumper T15 / T15 Pro, FlySky PL18 /
-PL18EV) use the same screen and should work too, also untested.
+simulator size, map tile sets and screenshots differ. **Tested on a real RadioMaster TX15**
+(December 2026): everything worked. Other 480×320 landscape color radios (Jumper T15 / T15 Pro,
+FlySky PL18 / PL18EV) use the same screen and should work too, but are untested.
 
 ![map only](tools/sim/map_gallery.png)
 
@@ -32,6 +32,8 @@ PL18EV) use the same screen and should work too, also untested.
    (same meaning as in WL Avionics).
 
 ## Satellite photo (optional)
+
+Step-by-step guide for beginners: [MAP_TUTORIAL.md](../../MAP_TUTORIAL.md).
 
 Tiles are made with the generator in the WL Avionics project and shared by both map widgets:
 
