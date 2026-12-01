@@ -433,6 +433,7 @@ Ideas for next versions: log playback.
 480x320px/              RadioMaster TX15 builds (EdgeTX 3.0+), same structure (same Lua code as 480x272px)
 article_images/         images used in this document
 MAP_TUTORIAL.md         step-by-step tutorial: satellite photo map of your field
+tools/wltest/           developer tool: crash bisect widget used for the TX16S MK3 fix
 ```
 
 Each project folder has its own README with the details of that widget.
