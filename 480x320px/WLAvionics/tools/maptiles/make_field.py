@@ -1,6 +1,12 @@
 """Prepare satellite photo tiles of a flying field for the WL Avionics widget.
 
-Imagery: USGS NAIP (The National Map), US public domain, ~0.6 m/px, USA only.
+Imagery (--source, default auto = naip inside the USA, s2 anywhere else):
+    naip  USGS NAIP (The National Map), US public domain, ~0.6 m/px, USA only.
+    s2    Sentinel-2 cloudless 2024 by EOX (https://s2maps.eu), whole world, ~10 m/px:
+          only the zoom steps where a screen pixel is >= S2_MIN_MPP meters are made
+          (the radio zooms out to the nearest step with photo). Attribution:
+          "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH
+          (Contains modified Copernicus Sentinel data 2024)", CC BY-NC-SA 4.0 (non-commercial).
 
 The widget map zooms in fixed steps (100 ft, 200 ft, 500 ft ... 5 mi = radius of the range
 ring). For every step this script renders 256x256 JPG tiles at exactly the screen
@@ -41,6 +47,11 @@ from PIL import Image, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out", "WLMAP")
 SERVICE = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage"
+S2_SERVICE = "https://tiles.maps.eox.at/wms"
+S2_LAYER = "s2cloudless-2024_3857"
+S2_MIN_MPP = 4.0   # Sentinel-2 is 10 m/px: below ~4 screen m/px the photo is only blur
+# Rough NAIP coverage boxes (lat_min, lat_max, lon_min, lon_max): lower 48, Hawaii, Puerto Rico + USVI
+NAIP_BOXES = [(24.4, 49.5, -125.0, -66.8), (18.8, 22.4, -160.5, -154.7), (17.6, 18.6, -67.4, -64.5)]
 UA = "WLAvionics tile prep (personal RC use)"
 R_EARTH = 6378137.0
 FT, MI = 0.3048, 1609.344
@@ -69,10 +80,19 @@ def mercator(lat, lon):
     return math.radians(lon) * R_EARTH, math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) * R_EARTH
 
 
-def fetch(bbox, size, darken, quality, retries=6):
-    url = (f"{SERVICE}?bbox={bbox[0]:.3f},{bbox[1]:.3f},{bbox[2]:.3f},{bbox[3]:.3f}"
-           f"&bboxSR=3857&imageSR=3857&size={size},{size}&format=jpg"
-           f"&interpolation=RSP_BilinearInterpolation&f=image")
+def in_naip(lat, lon):
+    return any(a <= lat <= b and c <= lon <= d for a, b, c, d in NAIP_BOXES)
+
+
+def fetch(bbox, size, darken, quality, retries=6, source="naip"):
+    if source == "s2":
+        url = (f"{S2_SERVICE}?service=WMS&request=GetMap&version=1.1.1&layers={S2_LAYER}&styles="
+               f"&srs=EPSG:3857&bbox={bbox[0]:.3f},{bbox[1]:.3f},{bbox[2]:.3f},{bbox[3]:.3f}"
+               f"&width={size}&height={size}&format=image/jpeg")
+    else:
+        url = (f"{SERVICE}?bbox={bbox[0]:.3f},{bbox[1]:.3f},{bbox[2]:.3f},{bbox[3]:.3f}"
+               f"&bboxSR=3857&imageSR=3857&size={size},{size}&format=jpg"
+               f"&interpolation=RSP_BilinearInterpolation&f=image")
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -116,6 +136,9 @@ def main():
     ap.add_argument("--lon", type=float, required=True)
     ap.add_argument("--radius-mi", type=float, default=5.0)
     ap.add_argument("--radio", choices=sorted(RADIOS) + ["all"], default="all")
+    ap.add_argument("--source", choices=["auto", "naip", "s2"], default="auto",
+                    help="photo source: naip (USA, sharp), s2 (whole world, ~10 m/px, far zoom steps "
+                         "only); auto = naip inside the USA, s2 elsewhere")
     ap.add_argument("--darken", type=float, default=0.8, help="brightness factor so overlays stand out")
     ap.add_argument("--quality", type=int, default=80)
     ap.add_argument("--workers", type=int, default=3, help="parallel downloads (be polite)")
@@ -140,6 +163,12 @@ def main():
     cx, cy = mercator(a.lat, a.lon)
     k = 1 / math.cos(math.radians(a.lat))   # mercator meters per ground meter at the field
     radios = SCREENS[DEFAULT_SCREEN] if a.radio == "all" else [a.radio]
+    source = a.source if a.source != "auto" else ("naip" if in_naip(a.lat, a.lon) else "s2")
+    if source == "s2":
+        print("source: Sentinel-2 cloudless (whole world, ~10 m/px) - https://s2maps.eu by EOX IT Services "
+              "GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0")
+    else:
+        print("source: USGS NAIP (USA only, ~0.6 m/px)")
 
     plan, rings = [], {}
     for rk in radios:
@@ -154,6 +183,9 @@ def main():
             fine_mi = a.fine_mi if (fine_level and a.fine_mi) else (fine[li - 1] if fine_level else None)
             cov = min(radius_m, fine_mi * MI) if fine_level else radius_m
             mpp = step / ring                     # ground meters per screen pixel at this zoom
+            if source == "s2" and mpp < S2_MIN_MPP:
+                print(f"  level {li:2d} {LABELS[li - 1]:>7}: {mpp:7.2f} m/px  skipped (too close for Sentinel-2)")
+                continue
             max_n = 128 if (fine_level and a.fine_mi) else RADIOS[rk]["max_n"]
             n = min(max_n, max(1, math.ceil(2 * cov / (mpp * TILE))))
             levels[li] = n
@@ -181,7 +213,7 @@ def main():
                 continue
             d = os.path.join(base, ring, li)
             mark = os.path.join(d, "grid.txt")
-            want = f"{n} {levels['tile']}"
+            want = f"{n} {levels['tile']}" + (" s2" if source == "s2" else "")   # source change = re-download
             if os.path.isdir(d):
                 have = open(mark).read().strip() if os.path.exists(mark) else None
                 if have is not None and have != want:
@@ -203,7 +235,7 @@ def main():
 
     def work(p):
         try:
-            data = fetch(p[4], p[5], a.darken, a.quality, max(1, a.retries))
+            data = fetch(p[4], p[5], a.darken, a.quality, max(1, a.retries), source)
         except Exception as e:  # server busy: skip this tile, keep going, report at the end
             with lock:
                 failed.append(p)

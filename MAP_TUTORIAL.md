@@ -16,7 +16,10 @@ hour to a few hours, depending on how busy the imagery server is).
 
 - A **Windows PC or a Mac** with an internet connection.
 - A flying field **in the USA**. The photos are USGS NAIP aerial imagery (US public domain,
-  about 0.6 m per pixel), which only covers the United States.
+  about 0.6 m per pixel), sharp at every zoom step down to 100 ft.
+- **Flying outside the USA?** You can make a photo map too: follow the same steps and read
+  [Outside the USA](#outside-the-usa) at the end. Outside the USA the tool uses a different,
+  worldwide satellite picture with less detail, so the photo shows on the far zoom steps only.
 - Your radio's **USB cable** (or an SD card reader).
 - The **widgets already installed** on the radio (see the main [README](README.md), section 3).
 
@@ -75,8 +78,9 @@ If you already have the widget files on your computer, skip this step.
 3. The first line of the menu shows two numbers, for example `40.1666, -85.3195`.
    Click them: they are copied.
 
-- The **first** number is the **latitude** (positive in the USA).
-- The **second** number is the **longitude** (always **negative** in the USA: keep the minus sign).
+- The **first** number is the **latitude** (positive north of the equator, negative south of it).
+- The **second** number is the **longitude** (negative west of Greenwich, e.g. the whole USA;
+  positive east of it, e.g. Europe, Asia, Australia). Always keep the minus sign if there is one.
 
 ![Coordinates of the AMA field in Muncie](article_images/tutorial_field_coordinates.png)
 
@@ -201,6 +205,31 @@ radio.
 
 ---
 
+## Outside the USA
+
+Everything above is for fields in the USA and works the same as always. This section is for
+pilots in the **rest of the world**.
+
+The USA photos (USGS NAIP) do not exist outside the USA, so for a field anywhere else the tool
+automatically uses the **Sentinel-2 cloudless** mosaic instead, a cloud-free satellite picture of
+the whole world. Follow Steps 1 to 8 exactly as written, with your own field's coordinates: you do
+not need to type anything extra. The first line the tool prints tells you which source it used:
+
+```
+source: Sentinel-2 cloudless (whole world, ~10 m/px) - https://s2maps.eu by EOX ...
+```
+
+What to expect:
+
+- Each pixel of that mosaic is about 10 m of ground, so roads, buildings, fields and rivers are
+  clear, but a runway is only a few pixels wide.
+- The tool only makes the zoom steps where it still looks good: from about **1000 ft** up on WL
+  Avionics and **2000 ft** up on WL Maps (TX16S MK3: 2000 ft on WL Avionics, 1 mi on WL Maps). When the map
+  zooms in closer, it stays on the nearest step that has a photo.
+- The download is small (a few MB) and fast.
+- Fields in the USA are not affected: they keep getting the sharp NAIP photos.
+- The imagery is "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0": free for personal, non-commercial use.
+
 ## Troubleshooting
 
 | Problem | Solution |
@@ -210,7 +239,8 @@ radio.
 | *can't open file ... make_field.py* | The black window is not in the right folder. Repeat Step 5: the window must be open in the `WLAvionics` folder of your build. |
 | *--name: use up to 8 letters/digits* | Shorten the name and remove spaces, dashes or accents. |
 | *tiles failed (server busy)* | Run the same command again later; it only downloads what is missing. |
-| The photos look blank or grey | The field is outside the USA; the imagery only covers the United States. |
+| The photos look blank or grey | Check the coordinates (latitude first, keep the minus sign). Outside the USA, make sure the tool printed `source: Sentinel-2 cloudless`; you can force it with `--source s2`. |
+| Outside the USA there is no photo at 100-500 ft | Normal: the worldwide imagery is about 10 m per pixel, so the close zoom steps are not made and the map keeps the nearest step with a photo. |
 | No photo on the radio | `WLMAP` must be at the root of the SD card (not inside `WIDGETS`); MapPhoto must be on; home must be inside the photo area (check the coordinates, and the minus sign on the longitude); and the photo must have been made in the folder of **your** radio's build. |
 | It takes very long | It is normal: the server sends the tiles a few at a time. Let it run, or use a smaller `--radius-mi`. |
 

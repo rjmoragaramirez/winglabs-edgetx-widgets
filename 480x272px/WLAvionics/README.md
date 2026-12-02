@@ -62,7 +62,9 @@ every time they change, which fragments RAM at 20 Hz.
 
 Step-by-step guide for beginners: [MAP_TUTORIAL.md](../../MAP_TUTORIAL.md).
 
-USGS NAIP imagery (US public domain, ~0.6 m/px, USA only).
+Imagery: USGS NAIP in the USA (US public domain, ~0.6 m/px, every zoom step); anywhere else
+Sentinel-2 cloudless by EOX (~10 m/px, far zoom steps only, CC BY-NC-SA 4.0). The tool picks
+the source from the coordinates (`--source auto|naip|s2`).
 
 1. Make the tiles on the PC (Python with Pillow):
 
@@ -121,6 +123,9 @@ and 9 haptic pulses.
 
 ## Changes
 
+- **make_field.py** (2026-12-02): photo maps outside the USA. New `--source auto|naip|s2`; auto uses
+  USGS NAIP inside the USA and the worldwide Sentinel-2 cloudless mosaic (EOX, ~10 m/px) elsewhere,
+  making only the zoom steps where a screen pixel is at least 4 m.
 - **0.5.1** (2026-11-29): fixes an Emergency Mode crash on the TX16S MK3 (EdgeTX 2.12.6) when the widget is added. EdgeTX crashes when a moving line is hidden directly, so the moving parts that can be hidden (home arrow, pitch ladder, map aircraft, trail and photo tiles) now sit inside a box that is hidden instead. Nothing changes on screen.
 - **0.3.1** (2026-11-09): the satellite photo now shows in **metric** too (metric map steps use the same ring distances as the tiles: 30 m, 61 m, 152 m...); over a photo field the map zooms out to the nearest step that has tiles (fields made with --min-level); before the first arm a provisional home follows the model, so the map and photo show on the bench.
 - **0.3.0** (2026-11-09): sound call-outs only for GPS fix/lost (rising/falling tone), battery every 10 % (FC Bat%, else a LiPo estimate from the smoothed cell voltage), altitude ceiling (*AltWarn*) and the new low-altitude call (*AltLow*, after climbing above it); numbers spoken with the radio's own voice pack. Arming, flight modes, telemetry lost, failsafe, battery low/critical and weak link are now silent (banner + haptic). Battery alerts use a ~3 s smoothed cell voltage so throttle sag no longer trips them. *Sounds* is now Voice / Tones / Off.

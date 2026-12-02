@@ -98,9 +98,12 @@ The map is **home-centered and north-up**:
 
 ![Photo map close-up](article_images/map_photo_zoom.png)
 
-Under the map you can show an aerial photo of your field (USA only):
+Under the map you can show an aerial photo of your field (USA):
 
 - The imagery is **USGS NAIP**: US public domain, about 60 cm per pixel.
+- **Rest of the world:** fields outside the USA get the **Sentinel-2 cloudless** satellite mosaic by
+  EOX instead (about 10 m per pixel), on the far zoom steps only (from about 1000-2000 ft up); see
+  [Outside the USA](MAP_TUTORIAL.md#outside-the-usa).
 - A small PC tool downloads it once and cuts it into tiles at **exactly the screen resolution of
   every map zoom step**, so the radio never has to scale an image.
 - On the radio, at most four tiles are on screen at a time. EdgeTX keeps up to eight decoded images
@@ -299,7 +302,8 @@ How strongly the radio vibrates also depends on *Radio Setup → Haptic* (length
 **First time? Follow the [step-by-step tutorial](MAP_TUTORIAL.md)**: it covers installing Python,
 finding your field's coordinates, running the tool and copying the photo to the radio.
 
-Photo tiles are made on a PC for the fields you fly at (anywhere in the USA). You need Python 3
+Photo tiles are made on a PC for the fields you fly at (USA; for the rest of the world see
+[Outside the USA](MAP_TUTORIAL.md#outside-the-usa)). You need Python 3
 with the Pillow package. From the `WLAvionics` folder of your build (`480x272px\WLAvionics` for the
 MK2, `800x480px\WLAvionics` for the MK3, `480x320px\WLAvionics` for the TX15), run, with your field's coordinates:
 
@@ -456,4 +460,5 @@ use them, you do so entirely at your own risk.**
 ## License
 
 MIT, see [LICENSE](LICENSE). Satellite imagery used by the photo map is USGS NAIP (US public
-domain); it is downloaded by the tile generator and not included in this repository.
+domain) inside the USA and, elsewhere, Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0; it is downloaded by the tile generator and not
+included in this repository.
