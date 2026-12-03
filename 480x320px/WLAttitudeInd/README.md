@@ -16,8 +16,7 @@ attitude indicator firmware (WingUI).
 RadioMaster TX15 build (480×320): the Lua code is identical to the TX16S MK2 build in
 `widgets_edgetx\480x272px` (same EdgeTX scale, 1.0; the cards simply get taller); only the
 simulator size, map tile sets and screenshots differ. **Tested on a real RadioMaster TX15**
-(December 2026): everything worked. Other 480×320 landscape color radios (Jumper T15 / T15 Pro,
-FlySky PL18 / PL18EV) use the same screen and should work too, but are untested.
+(December 2026): everything worked.
 
 ![themes](tools/sim/gallery_themes.png)
 

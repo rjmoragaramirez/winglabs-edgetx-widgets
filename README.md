@@ -4,7 +4,7 @@
 
 **Download:** [github.com/rjmoragaramirez/winglabs-edgetx-widgets](https://github.com/rjmoragaramirez/winglabs-edgetx-widgets) (free and open source, MIT license)
 
-**New:** [step-by-step tutorial to make the satellite photo map of your field](MAP_TUTORIAL.md), no programming needed.
+**New:** [WingLabs Map Loader](https://moragadev.com/maploader/): load the satellite photo map of your US flying field straight onto the radio's SD card from Chrome or Edge, nothing to install. For any other field, follow the [step-by-step tutorial](MAP_TUTORIAL.md), no programming needed.
 
 ![WL Avionics on a TX16S MK2](article_images/wl_avionics.png)
 
@@ -104,6 +104,8 @@ Under the map you can show an aerial photo of your field (USA):
 - **Rest of the world:** fields outside the USA get the **Sentinel-2 cloudless** satellite mosaic by
   EOX instead (about 10 m per pixel), on the far zoom steps only (from about 1000-2000 ft up); see
   [Outside the USA](MAP_TUTORIAL.md#outside-the-usa).
+- **Easiest:** if your field is on the FAA list of recognized flying sites (FRIA), the
+  [WingLabs Map Loader](https://moragadev.com/maploader/) web page writes its photo straight to the SD card, no Python needed.
 - A small PC tool downloads it once and cuts it into tiles at **exactly the screen resolution of
   every map zoom step**, so the radio never has to scale an image.
 - On the radio, at most four tiles are on screen at a time. EdgeTX keeps up to eight decoded images
@@ -209,32 +211,16 @@ Bat%, FM, GPS, GSpd, Hdg, Alt, Sats, Ptch, Roll, Yaw and VSpd.
 ### Compatibility
 
 The widgets are laid out for three screen sizes: 480×272 (MK2 build), 800×480 (MK3 build) and
-480×320 (TX15 build). The **RadioMaster TX16S MK2**, the **RadioMaster TX16S MK3** and the
-**RadioMaster TX15** have been tested on real hardware. The other radios below have the
-same screen size (checked against the EdgeTX supported-radios list and the screen size each
-radio's EdgeTX firmware is built for), so they should work, but they have not been tested. The EdgeTX column is the first version that runs both the widgets and that radio.
+480×320 (TX15 build). They have been tested on these radios:
 
 | Radio | Screen | EdgeTX | Build to use | Status |
 |---|---|---|---|---|
 | **RadioMaster TX16S MK2** | 480×272 | 2.11+ | MK2 | **Tested** (all four widgets flown) |
-| RadioMaster TX16S (original) / TX16S MAX | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
-| **RadioMaster TX16S MK3** / MK3 MAX | 800×480 | 2.12+ | MK3 | **Tested** on a TX16S MK3 with EdgeTX 2.12.6 (WL Attitude Ind 0.5.1, WL Avionics 0.5.1 and WL Maps 0.4.1 or later required: older versions crash the MK3) |
-| Jumper T16 / T16 Plus / T16 Pro Hall | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
-| Jumper T18 / T18 Lite / T18 Pro | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
-| FrSky Horus X10 / X10S / X10 Express / X10S Express | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** (no touch screen: use the keys in WL Flight Stats) |
-| FrSky Horus X12S / X12S-IRSM | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** (no touch screen: use the keys in WL Flight Stats) |
-| HelloRadioSky V16 | 480×272 | 2.11+ | MK2 | Should be compatible, **not tested** |
-| FatFish F16 | 480×272 | 2.11+ (community build) | MK2 | Should be compatible, **not tested** |
-| iFlight Commando 14 | 480×272 | 2.12.3+ | MK2 | Should be compatible, **not tested** |
-| SenduWing H17 | 480×272 | 2.12.5+ | MK2 | Should be compatible, **not tested** |
-| **RadioMaster TX15** / TX15 MAX | 480×320 | 3.0+ | TX15 | **Tested** on a RadioMaster TX15 by a fellow pilot: everything worked |
-| Jumper T15 / T15 Pro | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** |
-| FlySky PL18 / PL18EV | 480×320 | 3.0+ | TX15 | Should be compatible, **not tested** |
-| Portrait color radios (FlySky NV14 / EL18) and other screen sizes | other | | none | **Not supported** (the layout will not fit) |
-| Black-and-white radios (Boxer, Zorro, Pocket, TX12, etc.) | monochrome | | none | **Not supported** |
+| **RadioMaster TX16S MK3** | 800×480 | 2.12+ | MK3 | **Tested** with EdgeTX 2.12.6 (WL Attitude Ind 0.5.1, WL Avionics 0.5.1 and WL Maps 0.4.1 or later required: older versions crash the MK3) |
+| **RadioMaster TX15** | 480×320 | 3.0+ | TX15 | **Tested** by a fellow pilot: everything worked |
 
-If you try them on a radio marked "not tested", start on the bench with the model disarmed, and
-let us know how it goes by opening an issue on GitHub.
+Other radios have not been tested. If you try one, start on the bench with the model disarmed,
+and let us know how it goes by opening an issue on GitHub.
 
 ---
 
@@ -299,7 +285,12 @@ How strongly the radio vibrates also depends on *Radio Setup → Haptic* (length
 
 ### Step 5 (optional): the satellite photo map
 
-**First time? Follow the [step-by-step tutorial](MAP_TUTORIAL.md)**: it covers installing Python,
+**Easiest: the [WingLabs Map Loader](https://moragadev.com/maploader/)** (Chrome or Edge on a computer): pick your radio, your
+field from the FAA list of recognized flying sites (USA) and the SD card; it downloads the photo
+(1000 m / 0.6 mi around the field) and writes `/WLMAP` for you. Use the tool below for any other
+field, a bigger area or a field outside the USA.
+
+**First time with the tool? Follow the [step-by-step tutorial](MAP_TUTORIAL.md)**: it covers installing Python,
 finding your field's coordinates, running the tool and copying the photo to the radio.
 
 Photo tiles are made on a PC for the fields you fly at (USA; for the rest of the world see
@@ -437,6 +428,7 @@ Ideas for next versions: log playback.
 480x320px/              RadioMaster TX15 builds (EdgeTX 3.0+), same structure (same Lua code as 480x272px)
 article_images/         images used in this document
 MAP_TUTORIAL.md         step-by-step tutorial: satellite photo map of your field
+maploader/              WingLabs Map Loader web page (moragadev.com/maploader): photo maps from the browser
 tools/wltest/           developer tool: crash bisect widget used for the TX16S MK3 fix
 ```
 

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WingLabs Map Loader - photo maps of US flying fields for the EdgeTX widgets</title>
+<style>
+  /* moragadev.com look (GeneratePress child theme): light, Inter + JetBrains Mono, green accent */
+  @font-face { font-family:"Inter"; src:url(/wp-content/themes/moragadev-child/assets/fonts/inter-var.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:"JetBrains Mono"; src:url(/wp-content/themes/moragadev-child/assets/fonts/jetbrains-mono-var.woff2) format("woff2"); font-weight:100 800; font-display:swap; }
+  :root { --contrast:#1F2328; --contrast-2:#57606A; --contrast-3:#8C959F; --base:#FFFFFF; --base-2:#F6F8FA; --base-3:#D8DEE4;
+    --accent:#0A8F5B; --accent-2:#B45309; --accent-hover:#076E46; --bad:#CF222E;
+    --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease:cubic-bezier(.2,.7,.2,1); --radius:10px; --radius-sm:6px; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--base); color:var(--contrast); font:16px/1.6 var(--sans); }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+  .eyebrow { font-family:var(--mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 10px; }
+  h1, h2 { font-family:var(--sans); font-weight:650; letter-spacing:-.02em; line-height:1.15; color:var(--contrast); }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 12px; }
+  h2 { font-size: 1.15rem; margin: 0 0 14px; display:flex; gap:12px; align-items:center; }
+  h2 .n { background:var(--accent); color:#fff; border-radius:50%; width:28px; height:28px; display:inline-grid; place-items:center;
+    font:600 .85rem var(--mono); letter-spacing:0; flex:none; }
+  p { margin: 6px 0; }
+  .lead { font-size:1.08rem; color:var(--contrast-2); max-width:760px; }
+  .mut { color: var(--contrast-2); }
+  code { font-family:var(--mono); background:var(--base-2); border:1px solid var(--base-3); border-radius:var(--radius-sm); padding:.1em .4em; font-size:.88em; }
+  .card { background:var(--base-2); border:1px solid var(--base-3); border-radius:var(--radius); padding:20px 22px; margin:18px 0;
+    transition:border-color .2s var(--ease); }
+  .card:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, var(--base-3)); }
+  select, input[type=search] { font:inherit; font-size:.95rem; color:var(--contrast); background:var(--base); border:1px solid var(--base-3);
+    border-radius:var(--radius-sm); padding:8px 11px; }
+  select:focus, input:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  input[type=checkbox] { accent-color: var(--accent); width:16px; height:16px; }
+  button { font:inherit; font-size:.95rem; cursor:pointer; background:var(--accent); color:#fff; border:1px solid var(--accent);
+    border-radius:var(--radius-sm); padding:9px 18px; font-weight:600;
+    transition:background-color .15s var(--ease), color .15s var(--ease), transform .15s var(--ease); }
+  button:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); transform:translateY(-1px); }
+  button.sec { background:transparent; color:var(--contrast); border-color:var(--base-3); }
+  button.sec:hover:not(:disabled) { background:transparent; color:var(--accent); border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
+  label.chk { display:flex; gap:7px; align-items:center; cursor:pointer; }
+  #list { max-height: 380px; overflow:auto; background:var(--base); border:1px solid var(--base-3); border-radius:var(--radius-sm); margin-top:12px; }
+  #list .it { display:grid; grid-template-columns: 26px 1fr auto; gap:8px; padding:9px 12px; border-bottom:1px solid var(--base-3); cursor:pointer; }
+  #list .it:last-child { border-bottom:0; }
+  #list .it:hover { background:var(--base-2); }
+  #list .it .t { font-weight:600; }
+  #list .it .s { color:var(--contrast-2); font-size:.85rem; }
+  #list .it .k { color:var(--contrast-3); font:.75rem var(--mono); align-self:center; }
+  #list .it.have .k { color:var(--accent); }
+  #list .empty { padding:14px; color:var(--contrast-2); }
+  .bar { height:10px; background:var(--base); border:1px solid var(--base-3); border-radius:999px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .2s var(--ease); }
+  #status { font-family:var(--mono); font-size:.85rem; }
+  #log { font:.8rem/1.6 var(--mono); white-space:pre-wrap; max-height:200px; overflow:auto; background:var(--base); border:1px solid var(--base-3);
+    border-radius:var(--radius-sm); padding:10px 12px; margin-top:12px; }
+  #log:empty { display:none; }
+  .ok { color:var(--accent); } .warn { color:var(--accent-2); } .bad { color:var(--bad); }
+  .note { border-left:3px solid var(--accent-2); background:#FFF8EB; border-color:#F3D9B1; border-left-color:var(--accent-2); }
+  #unsupported { display:none; }
+  footer { color:var(--contrast-2); font-size:.85rem; margin-top:32px; padding-top:20px; border-top:1px solid var(--base-3); }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-hover); }
+  @media (max-width:620px) { main { padding:28px 14px 48px; } .card { padding:16px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">WingLabs &middot; EdgeTX widgets</p>
+  <h1>WingLabs Map Loader</h1>
+  <p class="lead">Photo maps of US flying fields for the WL Avionics and WL Maps EdgeTX widgets, written straight
+    to your radio's SD card. Pick your fields from the FAA list of recognized flying sites (FRIA): each one gets
+    a satellite photo 1000 m (0.6 mi) around it, at every zoom step of the map. No Python, nothing to install.</p>
+
+  <div id="unsupported" class="card note">
+    <b>This browser cannot write to the SD card.</b> Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>
+    on a Windows, Mac, Linux or ChromeOS computer (phones and Firefox/Safari are not supported).
+  </div>
+
+  <section class="card">
+    <h2><span class="n">1</span>Your radio</h2>
+    <div class="row">
+      <select id="screen"></select>
+      <label class="chk"><input type="checkbox" id="lyAv" checked> WL Avionics</label>
+      <label class="chk"><input type="checkbox" id="lyMaps" checked> WL Maps</label>
+    </div>
+    <p class="mut">Tick the widgets you use: each one has its own map size, so each needs its own set of photos.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Your flying fields</h2>
+    <div class="row">
+      <select id="state"><option value="">Choose a state...</option></select>
+      <input type="search" id="q" placeholder="Search club, city, AMA number..." style="flex:1;min-width:220px">
+      <label class="chk"><input type="checkbox" id="clubsOnly"> Clubs only (hide schools)</label>
+    </div>
+    <div id="list"><div class="empty">Choose a state to see its flying sites.</div></div>
+    <p id="selInfo" class="mut" style="margin-top:10px">No fields selected.</p>
+    <p class="mut" style="font-size:13px">The photo is centered on the middle of the FRIA area recorded by the FAA,
+      which is usually the flying site itself. Sites in Alaska are not covered by the photo service.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Your SD card</h2>
+    <p>Connect the radio to the computer with the USB cable and choose <b>USB Storage (SD)</b> on the radio.
+      Then click the button and pick the SD card drive (or its <code>WLMAP</code> folder).</p>
+    <div class="row">
+      <button id="pick">Choose the radio SD card</button>
+      <span id="sdInfo" class="mut">No SD card chosen.</span>
+    </div>
+    <p class="mut" style="font-size:13px">If the browser refuses the drive itself, create a folder named
+      <code>WLMAP</code> on the SD card and choose that folder instead.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Load the maps</h2>
+    <div class="row">
+      <button id="go" disabled>Download to the SD card</button>
+      <button id="stop" class="sec" disabled>Stop</button>
+      <span id="status" class="mut"></span>
+    </div>
+    <div class="bar" style="margin-top:12px"><div id="prog"></div></div>
+    <div id="log"></div>
+    <p class="mut" style="font-size:13px">Keep this page open until it says done. You can stop at any time and
+      start again later: tiles already on the card are kept, and a field only appears on the radio once all of
+      its photos are there. When it finishes, eject the SD card safely before unplugging the radio.</p>
+  </section>
+
+  <footer>
+    Imagery: USGS National Agriculture Imagery Program (NAIP), U.S. public domain. Flying sites: FAA-Recognized
+    Identification Areas, FAA UAS Data Delivery System. WingLabs is not affiliated with the FAA or the AMA.
+    The map is a flying aid only: always fly by sight and follow the rules of your field.<br>
+    Uses the same file layout as <code>make_field.py</code>, so fields made with the script stay on the card.
+    <a href="https://github.com/rjmoragaramirez/winglabs-edgetx-widgets">WingLabs EdgeTX widgets</a>
+  </footer>
+</main>
+
+<script src="wlmap-core.js"></script>
+<script>
+"use strict";
+const FRIA = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_Recognized_Identification_Areas/FeatureServer/0/query";
+const RADIUS_M = 1000;
+const WORKERS = 3;            // parallel downloads (be polite to the USGS server)
+const RETRIES = 6;
+const DARKEN = 0.8, QUALITY = 0.8;   // same as make_field.py defaults
+const KB_PER_TILE = { 256: 9, 512: 35 };
+const STATES = { AL:"Alabama", AR:"Arkansas", AZ:"Arizona", CA:"California", CO:"Colorado", CT:"Connecticut",
+  DE:"Delaware", FL:"Florida", GA:"Georgia", HI:"Hawaii", IA:"Iowa", ID:"Idaho", IL:"Illinois", IN:"Indiana",
+  KS:"Kansas", KY:"Kentucky", LA:"Louisiana", MA:"Massachusetts", MD:"Maryland", ME:"Maine", MI:"Michigan",
+  MN:"Minnesota", MO:"Missouri", MS:"Mississippi", MT:"Montana", NC:"North Carolina", ND:"North Dakota",
+  NE:"Nebraska", NH:"New Hampshire", NJ:"New Jersey", NM:"New Mexico", NV:"Nevada", NY:"New York", OH:"Ohio",
+  OK:"Oklahoma", OR:"Oregon", PA:"Pennsylvania", PR:"Puerto Rico", RI:"Rhode Island", SC:"South Carolina",
+  SD:"South Dakota", TN:"Tennessee", TX:"Texas", UT:"Utah", VA:"Virginia", VT:"Vermont", WA:"Washington",
+  WI:"Wisconsin", WV:"West Virginia", WY:"Wyoming" };
+
+const $ = (id) => document.getElementById(id);
+const S = { sites: [], selected: new Map(), dir: null, registry: {}, running: false, stop: false };
+
+// ---------- setup ----------
+for (const [k, v] of Object.entries(WLMap.SCREENS)) $("screen").add(new Option(v.label, k));
+for (const [k, v] of Object.entries(STATES)) $("state").add(new Option(v, k));
+if (!window.showDirectoryPicker) { $("unsupported").style.display = "block"; $("pick").disabled = true; }
+
+function layouts() {
+  const ly = WLMap.SCREENS[$("screen").value].layouts;
+  return [$("lyAv").checked && ly[0], $("lyMaps").checked && ly[1]].filter(Boolean);
+}
+function log(msg, cls) {
+  const el = $("log"), line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---------- step 2: FRIA list ----------
+async function loadState(st) {
+  $("list").innerHTML = '<div class="empty">Loading...</div>';
+  const p = new URLSearchParams({ where: `state='${st}'`, outFields: "refNumber,title,orgName,city,state,endDate,ObjectId",
+    returnCentroid: "true", returnGeometry: "false", outSR: "4326", f: "json" });
+  try {
+    const d = await (await fetch(`${FRIA}?${p}`)).json();
+    if (d.error) throw new Error(d.error.message);
+    S.sites = d.features.filter((f) => f.centroid).map((f) => {
+      const a = f.attributes;
+      return { name: WLMap.shortName(a.refNumber, a.ObjectId), title: a.title || "(no name)", org: a.orgName || "",
+        city: a.city || "", club: /-CBO-/i.test(a.refNumber || ""), lat: f.centroid.y, lon: f.centroid.x };
+    }).filter((s) => WLMap.inNaip(s.lat, s.lon)).sort((a, b) => a.title.localeCompare(b.title));
+  } catch (e) {
+    S.sites = [];
+    $("list").innerHTML = `<div class="empty bad">Could not load the FAA list (${e.message}). Try again later.</div>`;
+    return;
+  }
+  render();
+}
+function render() {
+  const q = $("q").value.trim().toLowerCase(), clubs = $("clubsOnly").checked;
+  const rows = S.sites.filter((s) => (!clubs || s.club) &&
+    (!q || `${s.title} ${s.city} ${s.org}`.toLowerCase().includes(q)));
+  const list = $("list");
+  list.innerHTML = rows.length ? "" : '<div class="empty">No sites match.</div>';
+  for (const s of rows) {
+    const it = document.createElement("label");
+    it.className = "it" + (S.registry[s.name] ? " have" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = S.selected.has(s.name);
+    cb.onchange = () => { cb.checked ? S.selected.set(s.name, s) : S.selected.delete(s.name); summary(); };
+    const txt = document.createElement("div");
+    const t = document.createElement("div"); t.className = "t"; t.textContent = s.title;
+    const sub = document.createElement("div"); sub.className = "s";
+    sub.textContent = [s.city, s.org, `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`].filter(Boolean).join(" - ");
+    txt.append(t, sub);
+    const k = document.createElement("div"); k.className = "k";
+    k.textContent = S.registry[s.name] ? `${s.name} on card` : s.name;
+    it.append(cb, txt, k);
+    list.appendChild(it);
+  }
+}
+function estimate() {
+  let tiles = 0, kb = 0;
+  for (const s of S.selected.values()) {
+    for (const t of WLMap.plan(s.lat, s.lon, RADIUS_M, layouts()).tiles) { tiles++; kb += KB_PER_TILE[t.size]; }
+  }
+  return { tiles, mb: kb / 1024 };
+}
+function summary() {
+  const n = S.selected.size;
+  if (!n) { $("selInfo").textContent = "No fields selected."; }
+  else {
+    const e = estimate();
+    $("selInfo").textContent = `${n} field${n > 1 ? "s" : ""} selected: ${[...S.selected.values()].map((s) => s.title).join("; ")}` +
+      ` - about ${e.tiles} photos, ${e.mb.toFixed(0)} MB on the card.`;
+  }
+  $("go").disabled = !(n && S.dir && layouts().length) || S.running;
+}
+$("state").onchange = (e) => e.target.value && loadState(e.target.value);
+$("q").oninput = render;
+$("clubsOnly").onchange = render;
+for (const id of ["screen", "lyAv", "lyMaps"]) $(id).onchange = summary;
+
+// ---------- step 3: SD card ----------
+async function readText(dir, name) {
+  try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch { return null; }
+}
+async function writeText(dir, name, text) {
+  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+  await w.write(text);
+  await w.close();
+}
+$("pick").onclick = async () => {
+  let root;
+  try { root = await window.showDirectoryPicker({ id: "wlsd", mode: "readwrite" }); }
+  catch (e) { if (e.name !== "AbortError") $("sdInfo").textContent = `Could not open it: ${e.message}`; return; }
+  S.dir = root.name.toUpperCase() === "WLMAP" ? root : await root.getDirectoryHandle("WLMAP", { create: true });
+  const lua = await readText(S.dir, "fields.lua");
+  S.registry = lua ? WLMap.parseFieldsLua(lua) : {};
+  const n = Object.keys(S.registry).length;
+  $("sdInfo").textContent = `WLMAP ready on "${root.name}" - ${n ? `${n} field${n > 1 ? "s" : ""} already on it: ${Object.keys(S.registry).join(", ")}` : "no fields yet"}.`;
+  $("sdInfo").className = "ok";
+  render();
+  summary();
+};
+
+// ---------- step 4: download ----------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function exists(dir, name) {
+  try { await dir.getFileHandle(name); return true; } catch { return false; }
+}
+async function subdir(dir, parts) {
+  for (const p of parts) dir = await dir.getDirectoryHandle(p, { create: true });
+  return dir;
+}
+// Fetch one NAIP tile, darken it like make_field.py and return a baseline JPEG blob
+async function makeTile(t) {
+  let err;
+  for (let a = 0; a < RETRIES; a++) {
+    if (S.stop) throw new Error("stopped");
+    try {
+      const r = await fetch(WLMap.naipUrl(t));
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const bmp = await createImageBitmap(await r.blob());
+      if (bmp.width !== t.size || bmp.height !== t.size) throw new Error(`unexpected size ${bmp.width}x${bmp.height}`);
+      const c = new OffscreenCanvas(t.size, t.size), g = c.getContext("2d");
+      g.drawImage(bmp, 0, 0);
+      const img = g.getImageData(0, 0, t.size, t.size), px = img.data;
+      for (let i = 0; i < px.length; i += 4) { px[i] *= DARKEN; px[i + 1] *= DARKEN; px[i + 2] *= DARKEN; }
+      g.putImageData(img, 0, 0);
+      return await c.convertToBlob({ type: "image/jpeg", quality: QUALITY });
+    } catch (e) {
+      err = e;
+      if (a < RETRIES - 1) await sleep(Math.min(60000, 5000 * 2 ** a));   // busy server: back off
+    }
+  }
+  throw err;
+}
+async function loadField(s, ly, prog) {
+  const pl = WLMap.plan(s.lat, s.lon, RADIUS_M, ly);
+  const base = await subdir(S.dir, [s.name]);
+  // A level folder made with another grid is wiped (tile names depend on the grid), like make_field.py
+  for (const [ring, levels] of Object.entries(pl.rings)) {
+    for (const [li, n] of Object.entries(levels)) {
+      if (li === "tile") continue;
+      const ringDir = await subdir(base, [ring]);
+      const want = `${n} ${levels.tile}`;
+      let d = await ringDir.getDirectoryHandle(li, { create: true });
+      const have = await readText(d, "grid.txt");
+      if (have !== null && have.trim() !== want) {
+        await ringDir.removeEntry(li, { recursive: true });
+        d = await ringDir.getDirectoryHandle(li, { create: true });
+      }
+      await writeText(d, "grid.txt", want);
+    }
+  }
+  const todo = [];
+  for (const t of pl.tiles) {
+    const [ring, li, file] = WLMap.tilePath(t);
+    const d = await subdir(base, [ring, li]);
+    if (await exists(d, file)) prog.done++; else todo.push({ t, d, file });
+  }
+  prog.show();
+  let next = 0, failed = 0;
+  async function worker() {
+    while (next < todo.length && !S.stop) {
+      const job = todo[next++];
+      try {
+        const blob = await makeTile(job.t);
+        const w = await (await job.d.getFileHandle(job.file, { create: true })).createWritable();
+        await w.write(blob);
+        await w.close();
+      } catch (e) {
+        if (S.stop) return;
+        failed++;
+        log(`  photo ${job.t.ring}/${job.t.level}/${job.file} failed: ${e.message}`, "warn");
+      }
+      prog.done++;
+      prog.show();
+    }
+  }
+  await Promise.all(Array.from({ length: WORKERS }, worker));
+  if (S.stop) return "stopped";
+  if (failed) return `${failed} photos failed`;
+  // Complete: register it (other radios' rings already on the card are kept)
+  const old = S.registry[s.name];
+  S.registry[s.name] = { name: s.name, lat: s.lat, lon: s.lon, radius_m: RADIUS_M,
+    rings: Object.assign({}, old && old.rings, pl.rings) };
+  await writeText(S.dir, "fields.json", JSON.stringify(S.registry, null, 2));
+  await writeText(S.dir, "fields.lua", WLMap.writeFieldsLua(S.registry));
+  return null;
+}
+$("go").onclick = async () => {
+  const ly = layouts(), fields = [...S.selected.values()];
+  S.running = true; S.stop = false;
+  $("go").disabled = true; $("stop").disabled = false; $("pick").disabled = true;
+  $("log").textContent = "";
+  const total = fields.reduce((n, s) => n + WLMap.plan(s.lat, s.lon, RADIUS_M, ly).tiles.length, 0);
+  const prog = { done: 0, show() {
+    $("prog").style.width = `${(100 * this.done / total).toFixed(1)}%`;
+    $("status").textContent = `${this.done} / ${total} photos`;
+  } };
+  let okN = 0;
+  try {
+    for (const s of fields) {
+      if (S.stop) break;
+      log(`${s.title} (${s.name})...`);
+      const err = await loadField(s, ly, prog);
+      if (err === "stopped") break;
+      if (err) log(`  ${err}: run it again to fetch the rest. Not shown on the radio until complete.`, "bad");
+      else { okN++; log(`  done, on the card as ${s.name}`, "ok"); }
+    }
+  } catch (e) {
+    log(`Error writing to the SD card: ${e.message}`, "bad");
+  }
+  if (S.stop) log("Stopped. Click Download again to continue where it left off.", "warn");
+  else log(`Finished: ${okN} of ${fields.length} fields ready. Eject the SD card safely, then unplug the radio.`, okN === fields.length ? "ok" : "warn");
+  S.running = false;
+  $("stop").disabled = true; $("pick").disabled = !window.showDirectoryPicker;
+  render();
+  summary();
+};
+$("stop").onclick = () => { S.stop = true; $("stop").disabled = true; $("status").textContent = "Stopping..."; };
+</script>
+</body>
+</html>

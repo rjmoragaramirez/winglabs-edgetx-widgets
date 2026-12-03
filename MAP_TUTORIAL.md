@@ -7,6 +7,11 @@ cannot download anything by itself, so you make the photo once on a computer and
 SD card. This guide walks you through it step by step. You do not need to know how to program:
 you will install one free program, copy one command and paste it.
 
+> **Easier option (USA):** if your field is on the FAA list of recognized flying sites (AMA clubs
+> and schools), the [WingLabs Map Loader](https://moragadev.com/maploader/) does all of this from Chrome or Edge, with nothing
+> to install: pick your radio, your field and the SD card. Use this tutorial for any other field,
+> a bigger area (it covers 1000 m / 0.6 mi around the field) or a field outside the USA.
+
 **Time:** about 15 minutes of your time, plus the download, which runs on its own (from half an
 hour to a few hours, depending on how busy the imagery server is).
 
@@ -96,9 +101,9 @@ the one for **your radio**:
 
 | Your radio | Folder |
 |---|---|
-| TX16S MK2, TX16S, T16, T18, X10, X12S and the other 480×272 radios | `480x272px\WLAvionics` |
+| TX16S MK2 | `480x272px\WLAvionics` |
 | TX16S MK3 | `800x480px\WLAvionics` |
-| TX15, T15, PL18 | `480x320px\WLAvionics` |
+| TX15 | `480x320px\WLAvionics` |
 
 The photo is made for **both** map widgets (WL Avionics and WL Maps) at the same time, even
 though you run it from the `WLAvionics` folder.
