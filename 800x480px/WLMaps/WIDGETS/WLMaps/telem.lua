@@ -35,6 +35,7 @@ return function()
   local ids, units = {}, {}
   local missing = true
   local nextDiscover, nextSlow = 0, 0
+  local disarmSince = nil  -- time a disarmed FM was first seen (debounce)
   local last = {}  -- last formatted raw value per key
 
   local t = {
@@ -105,11 +106,24 @@ return function()
   local function slow(now)
     local fm = get("fm")
     if type(fm) ~= "string" then fm = "" end
-    if t.linked then t.fm = fm else fm = t.fm end  -- keep last known mode while lost
+    -- keep last known mode while lost, and on a blank FM (sensor timed out in a short telemetry
+    -- gap while the link still reports RSSI): a blank FM must not read as a disarm
+    if t.linked and fm ~= "" then t.fm = fm else fm = t.fm end
 
     local wasArmed = t.armed
     -- Without link the arm state is unknown: keep the last one (no false disarm/arm)
-    if t.linked then t.armed = not DISARMED[fm] end
+    -- A disarm counts only after 1 s of disarmed FM: a one-frame glitch must not end the flight
+    -- (that would start a new one: home, trail, timer and saved flight reset mid-air)
+    if t.linked and fm ~= "" then
+      if not DISARMED[fm] then
+        t.armed, disarmSince, t.disarmAt = true, nil, nil
+      elseif t.armed then
+        disarmSince = disarmSince or now
+        if now - disarmSince >= 100 then  -- confirmed: t.disarmAt = when it really disarmed
+          t.armed, t.disarmAt, disarmSince = false, disarmSince, nil
+        end
+      end
+    end
     local m = MODES[fm]
     if not t.linked then
       t.mode, t.sev = "NO LINK", 3
@@ -126,7 +140,8 @@ return function()
       t.armTime = now
       resetFlight()
     end
-    if t.armed then t.flown = (now - t.armTime) / 100 end
+    -- while a disarm is being confirmed the flight time stops at the first disarmed reading
+    if t.armed then t.flown = ((disarmSince or now) - t.armTime) / 100 end
     local secs = floor(t.flown)
     if last.timer ~= secs then
       last.timer = secs

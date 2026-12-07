@@ -93,6 +93,9 @@ local EXTRA = {
   line = { pts = 1, thickness = 1, rounded = 1, dashGap = 1, dashWidth = 1 },
   triangle = { pts = 1 },
   box = { scrollDir = 1, scrollBar = 1, scrollTo = 1, scrolled = 1, align = 1, flexFlow = 1, flexPad = 1 },
+  -- EdgeTX 2.12.6 LvglWidgetTextButton keys; full screen only (nil / skipped otherwise)
+  button = { text = 1, font = 1, textColor = 1, press = 1, longpress = 1, checked = 1, cornerRadius = 1,
+             active = 1, flexFlow = 1, flexPad = 1, borderPad = 1 },
 }
 local INT_KEYS = { x = 1, y = 1, w = 1, h = 1, radius = 1, thickness = 1, rounded = 1, startAngle = 1,
                    endAngle = 1, opacity = 1, bgOpacity = 1, scrollDir = 1 }
@@ -117,6 +120,7 @@ end
 local function mk(spec, path)
   local ty = spec.type
   assert(EXTRA[ty], path .. ": unknown type " .. tostring(ty))
+  assert(ty ~= "button" or M.fs ~= false, path .. ": button outside full screen (EdgeTX skips it)")
   local node = { type = ty, props = {}, children = {} }
   for k, v in pairs(spec) do
     if not COMMON[k] and not EXTRA[ty][k] then error(path .. ": Invalid property '" .. k .. "'") end
@@ -141,7 +145,8 @@ function lvgl.build(parent, tbl)
   for i, spec in ipairs(tbl) do M.tree[#M.tree + 1] = mk(spec, "root" .. (#M.tree + 1)) end
   debug.sethook(hook, mask, cnt)
 end
-function lvgl.isFullScreen() return true end
+function lvgl.isFullScreen() return M.fs ~= false end
+function lvgl.isAppMode() return M.app == true end
 
 -- Evaluate every dynamic property like EdgeTX's callRefs(); returns resolved tree.
 -- M.cbInstr counts only instructions spent inside the widget's callbacks: on the radio the
@@ -157,7 +162,8 @@ end
 local function resolve(node, path)
   local r = { type = node.type, children = {} }
   for k, v in pairs(node.props) do
-    if type(v) == "function" and k ~= "scrolled" then
+    -- event callbacks (scroll, button press) are not evaluated each cycle
+    if type(v) == "function" and k ~= "scrolled" and k ~= "press" and k ~= "longpress" then
       if k == "size" or k == "pos" then
         local a, b = call(v)
         assert(math.type(a) == "integer" and math.type(b) == "integer", path .. ": " .. k .. " fn must return integers")

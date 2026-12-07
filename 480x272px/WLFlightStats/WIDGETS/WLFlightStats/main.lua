@@ -9,7 +9,7 @@
 --  * the page is static: rebuilt only when the shown flight / options change, in stages
 --  * SD access only at create, when a flight is saved, and when another flight is selected
 
-local VERSION = "0.1.0"
+local VERSION = "0.2.0"
 -- SD folder name must stay <= 13 chars (EdgeTX path buffer); display name <= 20 chars
 local DEFAULT_PATH = "/WIDGETS/WLFlightStats/"
 local THEME_NAMES = { "Dark", "Light", "Navy", "Sunlight", "Night", "Carbon" }
@@ -20,6 +20,8 @@ local options = {
   { "Cells", VALUE, 0, 0, 14 },        -- 0 = auto-detect
   { "MinFlight", VALUE, 20, 5, 300 },  -- seconds armed before a flight is saved
 }
+
+local browse  -- defined below; create() hands it to the < > buttons
 
 local function loadMod(path, name)
   local chunk, err = loadScript(path .. name .. ".lua")
@@ -75,6 +77,7 @@ local function create(zone, opts, path)
   wgt.rec = loadMod(path, "recorder")()
   wgt.store = loadMod(path, "store")(path .. "logs/")
   wgt.buildUi = loadMod(path, "ui")
+  wgt.browse = function(step) browse(wgt, step) end  -- for the < > buttons (full screen)
   applyOptions(wgt, opts)
   select(wgt, #wgt.store.list)
   return wgt
@@ -94,10 +97,16 @@ local function tick(wgt)
   if fl then
     wgt.rec.done = nil
     -- show the flight that just ended, with the series already in memory (no SD read back)
-    wgt.cur = wgt.store.save(fl)
+    wgt.cur = wgt.store.save(fl, fl.replace)
     wgt.pos, wgt.ser = #wgt.store.list, { v = fl.v, c = fl.c, a = fl.a, s = fl.s }
     wgt.dirty = true
   end
+end
+
+-- Older (-1) / newer (+1) flight; used by the wheel, screen taps and the < > buttons
+function browse(wgt, step)
+  local p = wgt.pos + step
+  if p >= 1 and p <= #wgt.store.list then select(wgt, p) end
 end
 
 -- Touch / rotary navigation (EdgeTX only passes events in full screen mode)
@@ -110,10 +119,7 @@ local function navigate(wgt, event, touchState)
     -- tap the left / right half of the screen: older / newer flight
     step = touchState.x < (wgt.zone.x or 0) + wgt.zone.w / 2 and -1 or 1
   end
-  if step ~= 0 then
-    local p = wgt.pos + step
-    if p >= 1 and p <= #wgt.store.list then select(wgt, p) end
-  end
+  if step ~= 0 then browse(wgt, step) end
 end
 
 local function refresh(wgt, event, touchState)
@@ -123,6 +129,10 @@ local function refresh(wgt, event, touchState)
     lcd.drawText(4, 4, "WL Flight Stats " .. VERSION .. " needs EdgeTX 2.11+", SMLSIZE)
     return
   end
+  -- the browse hint depends on full screen / app mode: rebuild when they change
+  local fs = lvgl.isFullScreen and lvgl.isFullScreen() or false
+  local app = lvgl.isAppMode and lvgl.isAppMode() or false
+  if fs ~= wgt.fs or app ~= wgt.app then wgt.fs, wgt.app, wgt.dirty = fs, app, true end
   if wgt.err then
     lvgl.clear()
     lvgl.build({ { type = "label", x = 4, y = 4, w = wgt.zone.w - 8, text = "WL Flight Stats: " .. wgt.err,

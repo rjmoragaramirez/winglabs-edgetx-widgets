@@ -10,12 +10,16 @@ local MAX_PTS = 240        -- recorded buckets before a 2:1 merge
 local PLOT_PTS = 120       -- points saved per series
 local AGG_TICKS = 10       -- aggregate at 10 Hz (telemetry slow rate)
 local START_INTERVAL = 100 -- first bucket length, 10 ms ticks (1 s)
-local LOST_TICKS = 2000    -- armed without link this long = flight over (model off / lost)
+local LOST_TICKS = 2000    -- armed without link this long: flight saved (model off / crashed); if the
+                           -- link comes back still armed, the same flight continues and replaces it
+local CATCHUP = 20         -- max empty buckets closed per tick after a long gap (CPU budget)
 
 local floor, max, min = math.floor, math.max, math.min
 
 return function()
-  local r = { active = false, needDisarm = false, done = nil, minFlight = 20 }
+  local r = { active = false, needDisarm = false, done = nil, minFlight = 20,
+              paused = false,     -- saved on a long link loss, raw series kept to resume
+              provSaved = false } -- that provisional flight is the newest saved one
   local V, C, A, S, n, interval, t0, nextBucket, nextAgg
   local bv, bc, ba, bs, bn    -- current bucket aggregates, samples in bucket
   local st                    -- running stats
@@ -72,17 +76,24 @@ return function()
     return out
   end
 
-  local function finish(endTime, t)
+  -- keep: link lost while armed -> save now but keep the raw series so the flight can resume
+  local function finish(endTime, t, keep)
     r.active = false
     if bn > 0 then closeBucket() end
     local dur = floor((endTime - t0) / 100)
-    if dur < r.minFlight or n < 2 then V, C, A, S = nil, nil, nil, nil; return end
+    local replace = r.provSaved
+    r.paused, r.provSaved = keep or false, false
+    if dur < r.minFlight or n < 2 then
+      if not keep then V, C, A, S = nil, nil, nil, nil end
+      return
+    end
+    r.provSaved = keep or false
     local dt = getDateTime and getDateTime() or {}
     r.final = {
       year = dt.year or 0, mon = dt.mon or 0, day = dt.day or 0, hour = dt.hour or 0, min = dt.min or 0,
       dur = dur, maxAlt = st.maxAlt, tAlt = st.tAlt, maxSpd = st.maxSpd, tSpd = st.tSpd,
       minV = st.minV or 0, maxA = st.maxA, used = floor(t.capa or 0), maxDist = st.maxDist,
-      cells = st.cells, step = 1,
+      cells = st.cells, step = 1, keep = keep, replace = replace,
     }
   end
 
@@ -96,7 +107,7 @@ return function()
     else
       f.s = resample(S)
       f.n, f.step = #f.v, nil
-      V, C, A, S = nil, nil, nil, nil
+      if not f.keep then V, C, A, S = nil, nil, nil, nil end
       r.final, r.done = nil, f
       return
     end
@@ -107,16 +118,25 @@ return function()
   function r.update(t, now)
     if r.final then return finalize() end
     if not r.active then
+      if r.paused then
+        if not t.linked then return end
+        r.paused = false
+        if t.armed then  -- link back and never disarmed: the same flight goes on
+          r.active, r.needDisarm, lostSince = true, false, nil
+          return
+        end
+        r.provSaved, V, C, A, S = false, nil, nil, nil, nil  -- it landed while lost
+      end
       if t.linked and not t.armed then r.needDisarm = false end
       if t.armed and t.linked and not r.needDisarm then start(now, t) end
       return
     end
-    if not t.armed then return finish(now, t) end
+    if not t.armed then return finish(t.disarmAt or now, t) end  -- telem confirms a disarm 1 s late
     if not t.linked then
       lostSince = lostSince or now
       if now - lostSince >= LOST_TICKS then
         r.needDisarm = true
-        return finish(lostSince, t)
+        return finish(lostSince, t, true)
       end
     else
       lostSince = nil
@@ -144,9 +164,11 @@ return function()
       if t.home and t.dist > st.maxDist then st.maxDist = floor(t.dist + 0.5) end
       if t.cells > 0 then st.cells = t.cells end
     end
-    if now >= nextBucket then
+    local k = 0
+    while now >= nextBucket and k < CATCHUP do  -- several only after a link gap
       closeBucket()
       nextBucket = t0 + (n + 1) * interval  -- exact edge, also right after a 2:1 merge
+      k = k + 1
     end
   end
 

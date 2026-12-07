@@ -173,9 +173,25 @@ return function(wgt)
       if sum then
         add(label(floor(W * 0.42), px(1), floor(W * 0.16), clock(sum.dur), MIDSIZE, T.text, CENTER))
         local date = sum.year > 0 and fmt("%s %02d  %02d:%02d", MONTHS[sum.mon] or "?", sum.day, sum.hour, sum.min) or ""
-        add(label(floor(W * 0.58), px(10), floor(W * 0.20), date, SMLSIZE, T.muted, RIGHT))
-        add(label(W - pad - px(72), px(6), px(72),
-                  count > 1 and fmt("<  %d/%d  >", wgt.pos, count) or fmt("%d/%d", wgt.pos, count), BOLD, T.accent, RIGHT))
+        local nav = count > 1 and wgt.fs  -- EdgeTX creates buttons (and passes touch/keys) in full screen only
+        if nav then
+          -- [<] n/N [>] : older / newer flight
+          local bW, bH, lW, gap = px(40), tb - pad, px(52), px(4)
+          local bx = W - pad - 2 * bW - lW - 2 * gap
+          local function navBtn(x, text, step, enabled)
+            return { type = "button", x = x, y = pad, w = bW, h = bH, text = text, font = BOLD,
+                     color = T.surface, textColor = enabled and T.accent or T.muted, cornerRadius = px(8),
+                     press = function() wgt.browse(step) end }
+          end
+          add(navBtn(bx, "<", -1, wgt.pos > 1))
+          add(label(bx + bW + gap, px(6), lW, fmt("%d/%d", wgt.pos, count), BOLD, T.accent, CENTER))
+          add(navBtn(bx + bW + lW + 2 * gap, ">", 1, wgt.pos < count))
+          if W < 600 and sum.year > 0 then date = fmt("%s %02d", MONTHS[sum.mon] or "?", sum.day) end  -- room for the buttons
+          add(label(bx - px(6) - floor(W * 0.20), px(10), floor(W * 0.20), date, SMLSIZE, T.muted, RIGHT))
+        else
+          add(label(floor(W * 0.58), px(10), floor(W * 0.20), date, SMLSIZE, T.muted, RIGHT))
+          add(label(W - pad - px(72), px(6), px(72), fmt("%d/%d", wgt.pos, count), BOLD, T.accent, RIGHT))
+        end
       end
       lvgl.build(ui)
       if not sum then
@@ -213,10 +229,35 @@ return function(wgt)
         { "MAX DIST", sum.maxDist > 0 and distS(sum.maxDist) or "--" },
       }
       local ch = {}
+      local roomy = h3 >= px(110)            -- small screens: tighter rows, small model name
+      local step = px(roomy and 16 or 13)
       for i, r in ipairs(rows) do
-        local yy = px(6) + (i - 1) * px(16)
+        local yy = px(6) + (i - 1) * step
         ch[#ch + 1] = label(ip, yy, bw, r[1], SMLSIZE, T.muted)
         ch[#ch + 1] = label(ip, yy, bw, r[2], SMLSIZE, T.text, RIGHT)
+      end
+      -- bottom of the card, upwards: WingLabs, model name, browse hint (each only if it fits
+      -- below the summary rows)
+      local rowsEnd = px(6) + #rows * step
+      local info = model and model.getInfo and model.getInfo()
+      local modelName = info and info.name or ""
+      -- long names drop to the small font, then get cut, so they never wrap onto "WingLabs"
+      local nameFont, nameW = roomy and 0 or SMLSIZE, bw - px(6)
+      if lcd.sizeText then
+        if lcd.sizeText(modelName, nameFont) > nameW then nameFont = SMLSIZE end
+        while #modelName > 1 and lcd.sizeText(modelName, nameFont) > nameW do modelName = string.sub(modelName, 1, -2) end
+      elseif #modelName > 9 then
+        nameFont, modelName = SMLSIZE, string.sub(modelName, 1, 12)
+      end
+      local yName = h3 - px(roomy and 42 or 37)
+      if modelName ~= "" and yName >= rowsEnd then
+        ch[#ch + 1] = label(ip, yName, bw, modelName, nameFont, T.text)  -- current model name
+      else
+        yName = h3 - px(20)
+      end
+      if count > 1 and yName - px(16) >= rowsEnd then  -- how to browse the other flights
+        local hint = wgt.fs and "Tap < > or wheel" or (wgt.app and "Tap to browse" or "Hold > Full screen")
+        ch[#ch + 1] = label(ip, yName - px(16), bw, hint, SMLSIZE, T.accent)
       end
       ch[#ch + 1] = label(ip, h3 - px(20), bw, "WingLabs", SMLSIZE, T.muted)
       lvgl.build({ card(rx, y0 + 2 * (h1 + pad), side, h3, ch) })

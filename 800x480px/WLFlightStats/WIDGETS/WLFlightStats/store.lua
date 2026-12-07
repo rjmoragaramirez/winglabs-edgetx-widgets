@@ -86,16 +86,18 @@ return function(dir)
   end
 
   -- Save a finished flight (recorder output). Returns its summary entry.
-  function st.save(fl)
+  -- replace: the newest saved flight was provisional (link lost) and this one continues it
+  function st.save(fl, replace)
     local last = st.list[#st.list]
-    fl.seq = last and last.seq + 1 or 1
+    replace = replace and last ~= nil
+    fl.seq = last and (replace and last.seq or last.seq + 1) or 1
     local lines = {}
     for i, k in ipairs(SERIES) do lines[i] = concat(fl[k], ",") end
     -- the seq on top lets a stale slot file (index lost/rewritten) be detected
     writeAll(slotPath(fl.seq), fl.seq .. "\n" .. concat(lines, "\n") .. "\n")
     local sum = {}
     for _, k in ipairs(FIELDS) do sum[k] = fl[k] end
-    st.list[#st.list + 1] = sum
+    st.list[replace and #st.list or #st.list + 1] = sum
     while #st.list > SLOTS do table.remove(st.list, 1) end
     saveIndex()
     return sum

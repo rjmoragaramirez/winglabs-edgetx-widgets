@@ -243,6 +243,13 @@ def render(tree, w, h, scale):
                 else:
                     dr.rounded_rectangle([x, y, x + nw - 1, y + nh - 1], radius=r, outline=col,
                                          width=lget(n, "thickness", 1))
+            elif ty == "button":
+                dr.rounded_rectangle([x, y, x + nw - 1, y + nh - 1], radius=lget(n, "cornerRadius", 6) or 6, fill=col)
+                f = font(lget(n, "font", 0), scale)
+                text = n["text"]
+                tw = dr.textlength(text, font=f)
+                dr.text((x + (nw - tw) / 2, y + (nh - f.size * 1.35) / 2), text, font=f,
+                        fill=rgba(lget(n, "textColor", 0xFFFFFF)))
             elif ty == "label":
                 f = font(lget(n, "font", 0), scale)
                 text = n["text"]
